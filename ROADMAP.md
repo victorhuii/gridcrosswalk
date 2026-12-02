@@ -112,8 +112,10 @@ Verified install, live suggestions and explanation, MCP connector, and determini
 
 **Depends on:** Phase 7 and measured outcomes from Phase 3.
 
-- [ ] Write one backend and one retrieval/data-engineering bullet, with a release reference for every number.
-- [ ] Prepare a two-minute demo, an architecture walkthrough and answers about the baseline, a failure, and a decision to defer a match.
-- [ ] Verify which implementation was personally contributed and which data or labels came from upstream.
+- [x] Write one backend and one retrieval/data-engineering bullet, with a release reference for every number.
+- [x] Prepare a two-minute demo, an architecture walkthrough and answers about the baseline, a failure, and a decision to defer a match.
+- [x] Identify the repository implementation and distinguish it from upstream data, reference labels and library functionality.
 
 **Deliverables:** evidence-linked bullet bank and interview notes. **Acceptance:** every claim is reproducible or explicitly qualitative. **Optional:** add reviewer-time or adoption evidence only after independent use is observed.
+
+Published three role-specific [résumé variants](RESUME.md) and an [interview guide](INTERVIEW.md) with a timed demonstration, replay commands, checked evidence and limitations.

@@ -8,3 +8,5 @@ GridCrosswalk helps review FERC Form 1 mappings between legacy utility filing ro
 - **Boundary.** One schedule family supplies 316 judged rows. The benchmark lacks an independently labeled no-match set, and latency comes from one local environment.
 
 [Public walkthrough](https://gridcrosswalk.pages.dev/) · [Desktop screenshot](screenshots/review-desktop.png) · [Architecture](../ARCHITECTURE.md) · [Benchmarks](../benchmark/RESULTS.md) · [Audit](../AUDIT.md)
+
+[Role-specific résumé bullets](../RESUME.md) · [Interview questions and timed demo](../INTERVIEW.md)
