@@ -1,0 +1,33 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+      - name: Install project and MCP support
+        run: python3 -m pip install ".[mcp]"
+      - name: Check installed CLI and package assets
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -m gridcrosswalk doctor
+          python3 -c 'from gridcrosswalk.sources import load_sources; from gridcrosswalk.storage import SCHEMA; assert load_sources() and SCHEMA.is_file()'
+      - name: Run unit tests and stdio integration
+        run: python3 -m unittest discover -s tests -v
+      - name: Check and stage static assets
+        run: |
+          node --check demo/app.js
+          python3 -m demo.bundle "${RUNNER_TEMP}/gridcrosswalk-pages"

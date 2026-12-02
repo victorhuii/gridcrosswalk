@@ -6,6 +6,8 @@ GridCrosswalk is a local project for matching legacy electric utility filing row
 
 ## Recorded review walkthrough
 
+[Open the Cloudflare Pages demo](https://gridcrosswalk.pages.dev/) · [Install the local wheel and MCP server](DEPLOYMENT.md)
+
 Compare methods on two actual FERC rows and inspect the source citations, score contributions and MCP exchange. [Run the walkthrough](demo/README.md) · [Desktop screenshot](docs/screenshots/review-desktop.png) · [Mobile screenshot](docs/screenshots/review-mobile.png)
 
 ## Run locally

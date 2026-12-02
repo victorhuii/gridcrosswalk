@@ -74,11 +74,13 @@ Chrome verification covered the two real review cases, all ranking choices, keyb
 
 **Depends on:** Phases 2–4 and redistribution clearance for public artifacts.
 
-- [ ] Package and install the local Python CLI/stdio server in a fresh virtual environment.
-- [ ] Run a client smoke test against an installed release, including resource reads and error handling.
-- [ ] Publish the static walkthrough on Cloudflare Pages when authorized for deployment. Inspect the upload allowlist and verify public links and source hashes.
+- [x] Package and install the local Python CLI/stdio server in a fresh virtual environment.
+- [x] Run a client smoke test against an installed release, including resource reads and error handling.
+- [x] Publish the static walkthrough on Cloudflare Pages when authorized for deployment. Inspect the upload allowlist and verify public links and source hashes.
 
 **Deliverables:** install instructions, client configuration example, static site and verification record. **Acceptance:** clean local setup can reproduce a suggestion; public demo serves only approved static material. **Optional:** remote API only after a new architecture decision on auth, abuse limits, storage and cost.
+
+Verified a clean installed wheel using public pinned inputs, official stdio MCP calls and both resource types. Cloudflare Pages serves the six allowlisted assets over HTTPS with checked response headers. [Deployment and client configuration](DEPLOYMENT.md) · [Public demo](https://gridcrosswalk.pages.dev/)
 
 ## Phase 6 — Engineering audit and improvements
 

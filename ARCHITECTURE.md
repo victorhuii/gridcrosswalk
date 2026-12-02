@@ -1,6 +1,6 @@
 # GridCrosswalk architecture
 
-**Phase 4 implementation.** Local ingestion, ranking, replay, stdio MCP, offline benchmarks and the recorded review frontend are implemented. Work is sequenced in [ROADMAP.md](ROADMAP.md).
+**Phase 5 implementation.** Local ingestion, ranking, replay, stdio MCP, offline benchmarks and the recorded review frontend are implemented. Work is sequenced in [ROADMAP.md](ROADMAP.md).
 
 ## Problem and user workflow
 
@@ -116,7 +116,7 @@ Run on an Apple Silicon MacBook using python3, the standard library and SQLite. 
 
 Use read-only SQLite handles for serving, parameterized SQL and an allowlisted FTS expression builder with bounded tokens. Source text is untrusted data. No user-supplied URLs, SQL, filesystem paths, shell execution or background network fetches in the query interfaces. Use an HTTPS source allowlist for acquisition and check redirects; cap download and decompressed sizes. Public exports use an explicit field and file allowlist. Log timings, component versions and counts; keep raw requests, local notes and answers private. Retry transient acquisition failures with bounded backoff. Rebuild corrupt indexes from a verified snapshot. Monitor unresolved locator and schema-drift counts before accepting a release.
 
-The checkout and local stdio server perform live retrieval. Wheel packaging is planned for deployment. Cloudflare Pages is a good fit for the future static walkthrough and public benchmark report. Visitors there can inspect recorded cases. Arbitrary queries run on the local CLI or local MCP server. Hosted dynamic search would require a separately scoped authenticated backend, publication policy, abuse limits and cost review.
+The installable wheel and local stdio server perform live retrieval. The browser reads a fixed six-file allowlist on Cloudflare Pages, released through Wrangler and checked against the bundle. SQLite snapshots, raw source downloads and evaluator files are stored locally. Hosted dynamic search would require a separately scoped authenticated backend, publication policy, abuse limits and cost review. [Deployment](DEPLOYMENT.md)
 
 ## Decision record and trade-offs
 
