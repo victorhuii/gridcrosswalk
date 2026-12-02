@@ -110,6 +110,17 @@ class RetrievalTests(unittest.TestCase):
                 explain(self.root, receipt, key, snapshot)
             self.assertEqual(error.exception.details["code"], code)
 
+    def test_damaged_active_manifest_reports_a_snapshot_error(self):
+        path = self.root / "active.json"
+        manifest = json.loads(path.read_text())
+        for field in ("database_sha256", "snapshot"):
+            with self.subTest(field=field):
+                path.write_text(json.dumps(manifest | {field: "incomplete"}))
+                with self.assertRaises(RetrievalError) as error:
+                    suggest(self.root, Query("plant"))
+                self.assertEqual(error.exception.details["code"], "snapshot_unavailable")
+        self.assertEqual(suggest(self.root, Query("plant", snapshot=self.snapshot))["snapshot"], self.snapshot)
+
     def test_query_time_and_output_limits(self):
         with patch("gridcrosswalk.retrieval.QUERY_TIMEOUT", 0):
             with self.assertRaises(RetrievalError) as error:

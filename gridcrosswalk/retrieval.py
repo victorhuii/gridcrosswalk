@@ -109,12 +109,16 @@ def resolve_snapshot(root, snapshot):
             if not re.fullmatch(HASH_PATTERN, checksum):
                 raise unavailable()
             path = root / "snapshots" / f"{checksum}.sqlite"
+        if not re.fullmatch(HASH_PATTERN, manifest["snapshot"]):
+            raise unavailable()
         if (snapshot is not None and manifest["snapshot"] != snapshot) or not path.is_file():
             raise unavailable()
         if manifest["schema_version"] != 1:
             raise RetrievalError("snapshot_incompatible", "Snapshot schema is unsupported.", "Build a compatible snapshot.")
         return manifest, path
-    except (OSError, json.JSONDecodeError, KeyError, TypeError) as error:
+    except RetrievalError:
+        raise
+    except (OSError, ValueError, KeyError, TypeError) as error:
         raise unavailable() from error
 
 

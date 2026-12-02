@@ -2,6 +2,8 @@ import csv
 import io
 import json
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import closing
@@ -98,6 +100,21 @@ class SnapshotTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT account FROM concept_occurrence").fetchone()[0], "413")
             with self.assertRaises(sqlite3.OperationalError):
                 db.execute("DELETE FROM concept")
+
+    def test_inspect_detects_modified_content_and_build_repairs_it(self):
+        sources = self.cache(mapping(ROW))
+        original = ingest(self.root, sources)
+        _, path = active_snapshot(self.root)
+        command = [sys.executable, "-m", "gridcrosswalk", "--data-dir", str(self.root), "inspect"]
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("UPDATE legacy_row SET literal = 'changed fixture'")
+            self.assertEqual(db.execute("PRAGMA quick_check").fetchone(), ("ok",))
+        inspected = subprocess.run(command, text=True, capture_output=True, timeout=10)
+        self.assertNotEqual(inspected.returncode, 0)
+        self.assertIn("checksum mismatch", inspected.stderr)
+        self.assertEqual(ingest(self.root, sources), original)
+        verified = subprocess.run(command, text=True, capture_output=True, check=True, timeout=10)
+        self.assertEqual(json.loads(verified.stdout)["database_sha256"], original["database_sha256"])
 
     def test_bad_update_leaves_previous_active(self):
         first = ingest(self.root, self.cache(mapping(ROW)))

@@ -90,7 +90,7 @@ Verified a clean installed wheel using public pinned inputs, official stdio MCP 
 - [ ] Profile the slowest workload and compare any optimization against the same correctness oracle and reference corpus.
 - [ ] Resolve material issues, add regression fixtures and record trade-offs. Document remaining limitations.
 
-The review log now uses owner-only permissions for new files and restores them on an existing log before appending.
+The review log now uses owner-only permissions for new files and restores them on an existing log before appending. The operator integrity check verifies content hashes. A regression covers a valid SQLite edit followed by a rebuild from the original cache.
 
 **Deliverables:** dated audit, fixes with tests and updated benchmark where affected. **Acceptance:** published evidence matches the release; every unresolved material risk has a documented consequence and disposition. **Optional:** inspect larger releases if the local budget permits.
 

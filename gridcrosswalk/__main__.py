@@ -1,5 +1,6 @@
 import argparse
 import csv
+import hashlib
 import json
 import sqlite3
 import sys
@@ -79,10 +80,14 @@ def main():
             return 0
         else:
             result, path = active_snapshot(args.data_dir)
+            with path.open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != result["database_sha256"]:
+                    raise ValueError("snapshot database checksum mismatch; rebuild from the verified sources")
             with closing(open_snapshot(path)) as connection:
                 if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                     raise ValueError("snapshot failed SQLite quick check")
-                result["schema_version"] = connection.execute("PRAGMA user_version").fetchone()[0]
+                if connection.execute("PRAGMA user_version").fetchone()[0] != result["schema_version"]:
+                    raise ValueError("snapshot schema version differs from manifest")
                 result["database"] = str(path)
         print(json.dumps(result, indent=2, sort_keys=True))
     except RetrievalError as error:
