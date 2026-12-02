@@ -1,0 +1,381 @@
+{
+  "configuration_sha256": "b6262d4e62811eb6042e42a96638a4fbe48fa69be6ecdc2c19a5d5704d688e0a",
+  "development_inventory": {
+    "blank_or_sentinel": 2054,
+    "dbf_only": 7,
+    "eligible": 613,
+    "out_of_catalog": 124,
+    "unsupported_row_type": 9
+  },
+  "grid": [
+    {
+      "correct": 348,
+      "coverage": 0.5938009787928222,
+      "emitted": 364,
+      "margin": 0.08,
+      "precision": 0.9560439560439561,
+      "queries": 613,
+      "score": 0.42
+    },
+    {
+      "correct": 317,
+      "coverage": 0.5301794453507341,
+      "emitted": 325,
+      "margin": 0.12,
+      "precision": 0.9753846153846154,
+      "queries": 613,
+      "score": 0.42
+    },
+    {
+      "correct": 278,
+      "coverage": 0.4567699836867863,
+      "emitted": 280,
+      "margin": 0.16,
+      "precision": 0.9928571428571429,
+      "queries": 613,
+      "score": 0.42
+    },
+    {
+      "correct": 199,
+      "coverage": 0.3278955954323002,
+      "emitted": 201,
+      "margin": 0.2,
+      "precision": 0.9900497512437811,
+      "queries": 613,
+      "score": 0.42
+    },
+    {
+      "correct": 176,
+      "coverage": 0.2903752039151713,
+      "emitted": 178,
+      "margin": 0.25,
+      "precision": 0.9887640449438202,
+      "queries": 613,
+      "score": 0.42
+    },
+    {
+      "correct": 346,
+      "coverage": 0.5905383360522023,
+      "emitted": 362,
+      "margin": 0.08,
+      "precision": 0.9558011049723757,
+      "queries": 613,
+      "score": 0.5
+    },
+    {
+      "correct": 316,
+      "coverage": 0.5285481239804242,
+      "emitted": 324,
+      "margin": 0.12,
+      "precision": 0.9753086419753086,
+      "queries": 613,
+      "score": 0.5
+    },
+    {
+      "correct": 277,
+      "coverage": 0.4551386623164764,
+      "emitted": 279,
+      "margin": 0.16,
+      "precision": 0.992831541218638,
+      "queries": 613,
+      "score": 0.5
+    },
+    {
+      "correct": 199,
+      "coverage": 0.3278955954323002,
+      "emitted": 201,
+      "margin": 0.2,
+      "precision": 0.9900497512437811,
+      "queries": 613,
+      "score": 0.5
+    },
+    {
+      "correct": 176,
+      "coverage": 0.2903752039151713,
+      "emitted": 178,
+      "margin": 0.25,
+      "precision": 0.9887640449438202,
+      "queries": 613,
+      "score": 0.5
+    },
+    {
+      "correct": 314,
+      "coverage": 0.5252854812398042,
+      "emitted": 322,
+      "margin": 0.08,
+      "precision": 0.9751552795031055,
+      "queries": 613,
+      "score": 0.6
+    },
+    {
+      "correct": 289,
+      "coverage": 0.4796084828711256,
+      "emitted": 294,
+      "margin": 0.12,
+      "precision": 0.9829931972789115,
+      "queries": 613,
+      "score": 0.6
+    },
+    {
+      "correct": 254,
+      "coverage": 0.4176182707993475,
+      "emitted": 256,
+      "margin": 0.16,
+      "precision": 0.9921875,
+      "queries": 613,
+      "score": 0.6
+    },
+    {
+      "correct": 189,
+      "coverage": 0.31158238172920066,
+      "emitted": 191,
+      "margin": 0.2,
+      "precision": 0.9895287958115183,
+      "queries": 613,
+      "score": 0.6
+    },
+    {
+      "correct": 167,
+      "coverage": 0.27569331158238175,
+      "emitted": 169,
+      "margin": 0.25,
+      "precision": 0.9881656804733728,
+      "queries": 613,
+      "score": 0.6
+    },
+    {
+      "correct": 245,
+      "coverage": 0.40456769983686786,
+      "emitted": 248,
+      "margin": 0.08,
+      "precision": 0.9879032258064516,
+      "queries": 613,
+      "score": 0.7
+    },
+    {
+      "correct": 230,
+      "coverage": 0.37846655791190864,
+      "emitted": 232,
+      "margin": 0.12,
+      "precision": 0.9913793103448276,
+      "queries": 613,
+      "score": 0.7
+    },
+    {
+      "correct": 205,
+      "coverage": 0.33442088091353994,
+      "emitted": 205,
+      "margin": 0.16,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.7
+    },
+    {
+      "correct": 160,
+      "coverage": 0.26101141924959215,
+      "emitted": 160,
+      "margin": 0.2,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.7
+    },
+    {
+      "correct": 145,
+      "coverage": 0.2365415986949429,
+      "emitted": 145,
+      "margin": 0.25,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.7
+    },
+    {
+      "correct": 153,
+      "coverage": 0.25122349102773245,
+      "emitted": 154,
+      "margin": 0.08,
+      "precision": 0.9935064935064936,
+      "queries": 613,
+      "score": 0.8
+    },
+    {
+      "correct": 153,
+      "coverage": 0.2495921696574225,
+      "emitted": 153,
+      "margin": 0.12,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.8
+    },
+    {
+      "correct": 145,
+      "coverage": 0.2365415986949429,
+      "emitted": 145,
+      "margin": 0.16,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.8
+    },
+    {
+      "correct": 126,
+      "coverage": 0.20554649265905384,
+      "emitted": 126,
+      "margin": 0.2,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.8
+    },
+    {
+      "correct": 119,
+      "coverage": 0.19412724306688417,
+      "emitted": 119,
+      "margin": 0.25,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.8
+    },
+    {
+      "correct": 125,
+      "coverage": 0.2039151712887439,
+      "emitted": 125,
+      "margin": 0.08,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.85
+    },
+    {
+      "correct": 125,
+      "coverage": 0.2039151712887439,
+      "emitted": 125,
+      "margin": 0.12,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.85
+    },
+    {
+      "correct": 125,
+      "coverage": 0.2039151712887439,
+      "emitted": 125,
+      "margin": 0.16,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.85
+    },
+    {
+      "correct": 115,
+      "coverage": 0.18760195758564438,
+      "emitted": 115,
+      "margin": 0.2,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.85
+    },
+    {
+      "correct": 108,
+      "coverage": 0.1761827079934747,
+      "emitted": 108,
+      "margin": 0.25,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.85
+    },
+    {
+      "correct": 120,
+      "coverage": 0.19575856443719414,
+      "emitted": 120,
+      "margin": 0.08,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.9
+    },
+    {
+      "correct": 120,
+      "coverage": 0.19575856443719414,
+      "emitted": 120,
+      "margin": 0.12,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.9
+    },
+    {
+      "correct": 120,
+      "coverage": 0.19575856443719414,
+      "emitted": 120,
+      "margin": 0.16,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.9
+    },
+    {
+      "correct": 111,
+      "coverage": 0.18107667210440456,
+      "emitted": 111,
+      "margin": 0.2,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.9
+    },
+    {
+      "correct": 107,
+      "coverage": 0.17455138662316477,
+      "emitted": 107,
+      "margin": 0.25,
+      "precision": 1.0,
+      "queries": 613,
+      "score": 0.9
+    },
+    {
+      "correct": 0,
+      "coverage": 0.0,
+      "emitted": 0,
+      "margin": 0.08,
+      "precision": null,
+      "queries": 613,
+      "score": 1.0
+    },
+    {
+      "correct": 0,
+      "coverage": 0.0,
+      "emitted": 0,
+      "margin": 0.12,
+      "precision": null,
+      "queries": 613,
+      "score": 1.0
+    },
+    {
+      "correct": 0,
+      "coverage": 0.0,
+      "emitted": 0,
+      "margin": 0.16,
+      "precision": null,
+      "queries": 613,
+      "score": 1.0
+    },
+    {
+      "correct": 0,
+      "coverage": 0.0,
+      "emitted": 0,
+      "margin": 0.2,
+      "precision": null,
+      "queries": 613,
+      "score": 1.0
+    },
+    {
+      "correct": 0,
+      "coverage": 0.0,
+      "emitted": 0,
+      "margin": 0.25,
+      "precision": null,
+      "queries": 613,
+      "score": 1.0
+    }
+  ],
+  "selected": {
+    "correct": 348,
+    "coverage": 0.5938009787928222,
+    "emitted": 364,
+    "margin": 0.08,
+    "precision": 0.9560439560439561,
+    "queries": 613,
+    "score": 0.42
+  }
+}

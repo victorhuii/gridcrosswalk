@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Each unchecked task is planned. The current authorization ends at Phase 2. The four-week research estimate covers a focused MVP; optional extensions and presentation work may take longer. Every phase ends with the review, documentation, verification, commit and push steps in AGENTS.md.
+Each unchecked task is planned. The current authorization ends at Phase 3. The four-week research estimate covers a focused MVP; optional extensions and presentation work may take longer. Every phase ends with the review, documentation, verification, commit and push steps in AGENTS.md.
 
 ## Phase 0 — Repository setup and architecture
 
@@ -48,8 +48,9 @@ Verified 19 tests, including CLI and official SDK stdio parity. Three real-data 
 
 **Depends on:** Phase 1 snapshots and Phase 2 baselines/service.
 
-- [ ] Audit split overlap and report family sizes, repeated literals, reference coverage and exclusions. Independently adjudicate a small no-match set or report it as unavailable.
-- [ ] Tune only on development families, freeze weights, candidate caps and thresholds, then evaluate locked test families once per documented release.
+- [x] Audit split overlap and report family sizes, repeated literals, reference coverage and exclusions. Independently adjudicate a small no-match set or report it as unavailable.
+- [x] Tune on development only and freeze the operating point, weights, and candidate caps.
+- [ ] Run and reproduce scoring on the locked test families.
 - [ ] Compare exact, Jaccard, BM25 and contextual ranking; ablate trigram, account and schedule features. Report Recall@1/3/5, MRR and precision versus suggestion coverage.
 - [ ] Measure warm and cold latency, candidate counts, ingest time, disk and peak RSS. Publish environment, repetitions, denominator definitions and failure cases.
 

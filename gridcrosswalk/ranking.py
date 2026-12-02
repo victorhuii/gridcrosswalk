@@ -104,10 +104,11 @@ def schedule_features(schedule, native_group, native_page):
     return jaccard(legacy, native) if len(legacy & native) >= 2 else 0.0
 
 
-def hybrid(db, text, account, schedule, group):
+def hybrid(db, text, account, schedule, group, *, use_trigrams=True):
     lexical = dict(bm25(db, text, group, POOL))
     best_bm25 = max(lexical.values(), default=1.0)
-    candidate_ids = sorted(set(lexical) | set(trigram_candidates(db, text, group))
+    trigram_ids = trigram_candidates(db, text, group) if use_trigrams else []
+    candidate_ids = sorted(set(lexical) | set(trigram_ids)
                            | {key for key, _ in exact(db, text, group, POOL)})
     if not candidate_ids:
         return []
@@ -123,7 +124,7 @@ def hybrid(db, text, account, schedule, group):
         (schedule_page(schedule), *candidate_ids, group, group),
     )
     candidates = {}
-    query_terms, query_grams = set(text.split()), grams(text)
+    query_terms, query_grams = set(text.split()), grams(text) if use_trigrams else set()
     for row in rows:
         key = row["id"]
         account_match = bool(account and row["account"] == account)
@@ -134,7 +135,7 @@ def hybrid(db, text, account, schedule, group):
                 "exact": row["normalized"] == text,
                 "bm25": lexical.get(key, 0.0) / best_bm25 if best_bm25 else 0.0,
                 "token_jaccard": jaccard(query_terms, set(row["normalized"].split())),
-                "trigram_jaccard": jaccard(query_grams, grams(row["normalized"])),
+                "trigram_jaccard": jaccard(query_grams, grams(row["normalized"])) if use_trigrams else 0.0,
             }
             candidates[key] = {"candidate_id": key, "name": row["name"], "features": lexical_features,
                                "account_match": False, "has_account": False, "metadata": None}
@@ -152,6 +153,8 @@ def hybrid(db, text, account, schedule, group):
         features["lexical"] = 1.0 if features["exact"] else (
             0.40 * features["bm25"] + 0.40 * features["token_jaccard"] + 0.20 * features["trigram_jaccard"]
         )
+        if not use_trigrams and not features["exact"]:
+            features["lexical"] /= 0.8
         candidate["score"] = round(0.80 * features["lexical"] + 0.12 * features["account"]
                                    + 0.08 * features["schedule"], 8)
     return sorted(candidates.values(), key=lambda item: (-item["score"], item["candidate_id"]))
