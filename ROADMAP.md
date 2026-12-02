@@ -22,11 +22,13 @@ Depends on the completed research report and the owner's authorization to publis
 
 - [x] Pin the Python runtime and check SQLite FTS5 availability on Apple Silicon. Verified CPython 3.14.2 and SQLite 3.50.4 with FTS5 on arm64 macOS.
 - [x] Pin both upstream objects, license terms and retrieval metadata. Verify SHA-256, size bounds and lock fields. Payload schema validation is part of the build below.
-- [ ] Implement immutable source caching, explicit serving-field allowlists and separate evaluator label export. Keep the raw crosswalk outside the serving path.
-- [ ] Preserve raw literals and locations, parse namespaced concept locations, retain account numbers and record quarantine reasons. Publish the normalized snapshot atomically.
-- [ ] Test malformed records, missing fields, repeated ingest, interrupted publication and answer-column isolation using tiny permitted fixtures.
+- [x] Implement immutable source caching, explicit serving-field allowlists and separate evaluator label export. Keep the raw crosswalk outside the serving path.
+- [x] Preserve raw literals and locations, parse namespaced concept locations, retain account numbers and record quarantine reasons. Publish the normalized snapshot atomically.
+- [x] Test malformed records, missing fields, repeated ingest, interrupted publication and answer-column isolation using tiny permitted fixtures.
 
 **Deliverables:** reproducible manifest, SQLite schema, ingestion CLI and fixture tests. **Acceptance:** two ingests of identical inputs produce the same logical snapshot and counts; a failed replacement leaves the prior snapshot queryable. Report input, rejected and retained counts.
+
+Verified locally with the public pinned inputs. The repeated build matched the logical snapshot, manifest and SQLite checksum. All stored row and taxonomy locators resolved. Nine automated tests passed, including interrupted promotion and read-only access without the crosswalk or evaluator file.
 
 ## Phase 2 — Retrieval and MCP
 

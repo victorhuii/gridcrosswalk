@@ -1,6 +1,6 @@
 # GridCrosswalk architecture
 
-**Phase 0 design.** This document specifies the proposed implementation. The only measured results at this stage come from the preceding feasibility study in [RESEARCH.md](RESEARCH.md). Work is sequenced in [ROADMAP.md](ROADMAP.md).
+**Phase 1 foundation.** Ingestion, snapshot publication and initial indexes are implemented. Ranking and MCP describe the planned interfaces. Work is sequenced in [ROADMAP.md](ROADMAP.md).
 
 ## Problem and user workflow
 
@@ -32,7 +32,7 @@ flowchart TD
 
 ## Ingestion and storage
 
-1. An explicit fetch command resolves a pinned release or operator-supplied local file. A manifest records provider, exact source URL, retrieval time, hash, bytes, format, license and parser version. Input adapters have size/time limits. A checksum mismatch fails before promotion. A moving nightly pointer alone cannot identify a release.
+1. An explicit fetch command resolves a pinned release or operator-supplied local file. A manifest records provider, exact source URL, retrieval time, hash, bytes, format, license and parser version. Input adapters have size/time limits. A checksum mismatch fails before promotion. The mapping URL is pinned by Git commit and the taxonomy by release. Both are also pinned by byte count and SHA-256.
 2. Parse CSV and JSON using explicit field allowlists. Preserve raw row text, legacy schedule, row number and year with a stable source locator. Normalize Unicode, whitespace and punctuation for retrieval while preserving the original text and numeric account identifiers. Retain raw taxonomy names, native schedule references and account metadata with JSON paths. Track missing fields, duplicates and rejected records by reason.
 3. Store raw blobs by SHA-256 outside Git. The importer has a separate offline label-export path. Curated target IDs from source rows, mapping notes, reviewer decisions and aliases learned from held-out mappings never enter the serving index. Taxonomy candidate IDs originate independently from taxonomy JSON. The serving package and tests should run with the raw CSV and answer database removed.
 4. Build a new SQLite file under a staging name, create indexes in a transaction and verify counts, foreign keys, integrity, source-locator resolution and FTS availability. Close it, flush completed artifacts, then atomically replace the small active-manifest file on the same local filesystem. Derive snapshot identity from canonical input hashes, projection/schema version and index configuration. Existing readers retain their original immutable database. An interrupted build leaves the previous manifest valid. Keep previous snapshots until explicitly retired.
@@ -41,11 +41,19 @@ flowchart TD
 | --- | --- |
 | Snapshot manifest | Content-derived ID, source descriptors, schema and index versions, logical counts and database byte checksum |
 | Source row | Row ID plus source hash and record locator. Store original and normalized literals, schedule, row number and year |
-| Concept | Snapshot-local canonical key and original taxonomy name. Repeated appearances across native schedule groups attach as locations; quarantine unresolved namespace collisions |
+| Concept | Snapshot-local integer ID and exact PUDL name. Native group occurrences and form locations preserve context. The source supplies normalized PUDL names without canonical XBRL QNames |
 | Concept location | Concept, native schedule/group, JSON path, account references and source hash. Multiple locations can support one candidate |
 | Lexical and trigram indexes | SQLite FTS5 over searchable concept text; indexed (gram, concept) postings for abbreviated names; ordinary B-trees for account and schedule lookups |
-| Evaluation store | Separate local file with row-to-reference mappings, split/family assignments and reviewed outcomes. Only the benchmark runner opens it |
+| Evaluation store | Separate local JSON file with row-to-reference records and raw label classifications. Split assignments and adjudication belong to the evaluation phase |
 | Decision log | Separate writable local SQLite file; append decision, candidate, snapshot, ranker/version, input hash and timestamp. A correction appends a superseding decision |
+
+## Phase 1 storage details
+
+- Keep a SHA-256 raw cache and local acquisition receipts. Store the lock, receipts, integrity digest and counts in the active manifest. Only the fetch command attempts network access.
+- Use logical CSV record numbers, counting the header as record 1, and RFC 6901 JSON pointers for taxonomy evidence. Keep a reason and source locator for each quarantined record. Serving rows retain original literals and a Unicode-normalized form with numbers intact.
+- Group identical legacy coordinates with identical literals, preserving all associated labels offline. Quarantine a coordinate with conflicting literals. Use exact upstream taxonomy names as candidate identity and retain every native occurrence. Deduplicate identical projected form locations within each occurrence.
+- Apply the versioned initial migration to a fresh database. The source hashes, SQL and projection version identify the logical snapshot. A content hash identifies the resulting SQLite bytes. A revised schema rebuilds from source. This keeps existing readers pinned to their original database and avoids in-place migrations.
+- Refresh at the source-object level. Verified unchanged objects are reused, while the full index is rebuilt for this corpus size. Retain the prior active manifest on failure before promotion. Retained artifacts require manual disk management.
 
 ## Ranking and evidence retrieval
 
