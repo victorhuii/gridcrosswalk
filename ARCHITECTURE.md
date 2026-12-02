@@ -1,6 +1,6 @@
 # GridCrosswalk architecture
 
-**Phase 5 implementation.** Local ingestion, ranking, replay, stdio MCP, offline benchmarks and the recorded review frontend are implemented. Work is sequenced in [ROADMAP.md](ROADMAP.md).
+**Phase 6 implementation.** Local ingestion, ranking, replay, stdio MCP, offline benchmarks and the recorded review frontend are implemented. Work is sequenced in [ROADMAP.md](ROADMAP.md).
 
 ## Problem and user workflow
 
@@ -108,7 +108,7 @@ The receipt is a bounded base64url encoding of the canonical request, ranker ver
 
 The offline benchmark reads the evaluator labels and verifies the frozen split, input hashes and raw evidence separately from the serving path. It uses single-reference exact-name judgments and records exclusions, per-family results and paired uncertainty. The development grid chooses a review operating point without altering the ranker's weights or candidate cap. [Benchmark protocol](benchmark/README.md)
 
-The measured quality lift comes primarily from lexical fusion and trigrams on the pinned cohort. The measured four-thread path increased p95 and did not increase throughput. The current single-request path, immutable whole-snapshot rebuild and query-cache policy remain appropriate for the measured local workload. Independently judged no-match coverage and novel taxonomies are open evaluation questions. [Benchmark results](benchmark/RESULTS.md)
+The measured quality lift comes primarily from lexical fusion and trigrams on the pinned cohort. The measured four-thread path increased p95 and did not increase throughput. The current single-request path, immutable whole-snapshot rebuild and query-cache policy remain appropriate for the measured local workload. An independent replay of raw judgments confirmed the held-out counts. Equal weighting of 195 distinct judged literals gave 88.2% hybrid first-rank accuracy. Independently judged no-match coverage and novel taxonomies are open evaluation questions. [Audit](AUDIT.md) [Benchmark results](benchmark/RESULTS.md)
 
 ## Security, reliability and deployment
 

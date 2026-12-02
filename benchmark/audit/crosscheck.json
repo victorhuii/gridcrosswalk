@@ -1,0 +1,35 @@
+{
+  "distinct_judged_literals": 195,
+  "hybrid_top1_equal_weight_per_literal": 0.882051282051282,
+  "judged_rows": 360,
+  "method_hits": {
+    "bm25": {
+      "1": 313,
+      "10": 347,
+      "3": 331,
+      "5": 336
+    },
+    "exact": {
+      "1": 20,
+      "10": 20,
+      "3": 20,
+      "5": 20
+    },
+    "hybrid": {
+      "1": 328,
+      "10": 348,
+      "3": 344,
+      "5": 345
+    },
+    "jaccard": {
+      "1": 314,
+      "10": 348,
+      "3": 334,
+      "5": 339
+    }
+  },
+  "suggestions": {
+    "correct": 246,
+    "emitted": 254
+  }
+}
