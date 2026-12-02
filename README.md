@@ -5,3 +5,5 @@ GridCrosswalk is a planned local review tool for matching historical electric ut
 **Status:** Phase 0, design and repository setup. The published pilot numbers describe the original feasibility study. The application, MCP server and held-out benchmark are planned deliverables.
 
 Read the [research findings](RESEARCH.md) for the public data sources and pilot limitations, and the [roadmap](ROADMAP.md) for phase boundaries and acceptance criteria.
+
+Start implementation review with the [architecture and decision record](ARCHITECTURE.md). Future contributors should read the [agent conventions](AGENTS.md) before beginning a phase.

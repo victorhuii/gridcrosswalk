@@ -1,0 +1,110 @@
+# GridCrosswalk architecture
+
+**Phase 0 design.** This document specifies the proposed implementation. The only measured results at this stage come from the preceding feasibility study in [RESEARCH.md](RESEARCH.md). Work is sequenced in [ROADMAP.md](ROADMAP.md).
+
+## Problem and user workflow
+
+FERC Form 1 records the finances and operations of electric utilities. In legacy FoxPro tables a row number and abbreviated label can identify a quantity only within a particular schedule and reporting year. Modern XBRL expresses facts using named concepts. Carrying a mismatched value into a historical series can make two different expenses appear continuous.
+
+A PUDL maintainer or energy-data curator selects a legacy row, inspects three plausible concepts and their native source locations, then accepts one or defers the row. A pipeline developer can replay that query against a pinned release. A downstream analyst can inspect how the mapping was suggested. A suggestion does not change an upstream crosswalk or a filing.
+
+PUDL supplies integrated tables, existing mappings and data-access guidance. Valentine supplies general-purpose schema matchers. The project adds an independently runnable row-to-concept retrieval benchmark and a small review interface which explains exactly how the ranking was produced. Coverage starts with the published PUDL FERC-1 inputs. Other forms, arbitrary enterprise schemas and automated filing corrections are outside the MVP. [Prior work and evidence](RESEARCH.md)
+
+## Components and trust boundaries
+
+```mermaid
+flowchart TD
+    A["PUDL mapping CSV and taxonomy JSON"] --> B["Explicit fetch and checksum verification"]
+    B --> C["Local raw cache"]
+    C --> D["Project allowlisted fields"]
+    D --> E["Stage and validate immutable SQLite index"]
+    E --> F["Publish active manifest atomically"]
+    F --> G["Shared local query service"]
+    G --> H["CLI and read-only stdio MCP"]
+    H --> I["Source evidence and review flag"]
+    I --> J["Separate local reviewer CLI"]
+    J --> K["Private decision log"]
+    C --> L["Offline evaluator and answer key"]
+    L --> M["Frozen benchmark report"]
+    G --> M
+    M --> N["Allowlisted static demo export"]
+```
+
+## Ingestion and storage
+
+1. An explicit fetch command resolves a pinned release or operator-supplied local file. A manifest records provider, exact source URL, retrieval time, hash, bytes, format, license and parser version. Input adapters have size/time limits. A checksum mismatch fails before promotion. A moving nightly pointer alone cannot identify a release.
+2. Parse CSV and JSON using explicit field allowlists. Preserve raw row text, legacy schedule, row number and year with a stable source locator. Normalize Unicode, whitespace and punctuation for retrieval while preserving the original text and numeric account identifiers. Retain raw taxonomy names, native schedule references and account metadata with JSON paths. Track missing fields, duplicates and rejected records by reason.
+3. Store raw blobs by SHA-256 outside Git. The importer has a separate offline label-export path. Curated target IDs from source rows, mapping notes, reviewer decisions and aliases learned from held-out mappings never enter the serving index. Taxonomy candidate IDs originate independently from taxonomy JSON. The serving package and tests should run with the raw CSV and answer database removed.
+4. Build a new SQLite file under a staging name, create indexes in a transaction and verify counts, foreign keys, integrity, source-locator resolution and FTS availability. Close it, flush completed artifacts, then atomically replace the small active-manifest file on the same local filesystem. Derive snapshot identity from canonical input hashes, projection/schema version and index configuration. Existing readers retain their original immutable database. An interrupted build leaves the previous manifest valid. Keep previous snapshots until explicitly retired.
+
+| Entity or index | Key and purpose |
+| --- | --- |
+| Snapshot manifest | Content-derived ID, source descriptors, schema and index versions, logical counts and database byte checksum |
+| Source row | Row ID plus source hash and record locator. Store original and normalized literals, schedule, row number and year |
+| Concept | Snapshot-local canonical key and original taxonomy name. Repeated appearances across native schedule groups attach as locations; quarantine unresolved namespace collisions |
+| Concept location | Concept, native schedule/group, JSON path, account references and source hash. Multiple locations can support one candidate |
+| Lexical and trigram indexes | SQLite FTS5 over searchable concept text; indexed (gram, concept) postings for abbreviated names; ordinary B-trees for account and schedule lookups |
+| Evaluation store | Separate local file with row-to-reference mappings, split/family assignments and reviewed outcomes. Only the benchmark runner opens it |
+| Decision log | Separate writable local SQLite file; append decision, candidate, snapshot, ranker/version, input hash and timestamp. A correction appends a superseding decision |
+
+## Ranking and evidence retrieval
+
+```mermaid
+flowchart LR
+    Q["Row label, schedule, year, snapshot"] --> P["Normalize and preserve account codes"]
+    P --> B["Global BM25"]
+    P --> T["Trigram fallback for weak lexical hits"]
+    B --> U["Bounded candidate union"]
+    T --> U
+    U --> R["Rerank using lexical, account and schedule evidence"]
+    R --> V["Apply frozen ambiguity rule"]
+    V --> O["Ranked candidates, reasons and source locators"]
+```
+
+Keep lexical scores, account matches and schedule compatibility as separate features. Use a versioned mapping from source-native schedule metadata or a documented independent rule. When no trustworthy association exists, mark that feature missing and search the full catalog. A legacy row number alone is insufficient evidence. Specify SQLite BM25 score direction and per-query normalization before combining it with trigram similarity. Use stable ordering by canonical key for final ties. Set candidate caps, feature weights and the score/margin thresholds on development families only.
+
+The evidence packet contains the request snapshot, ranker version, top candidates, component scores, reasons for missing features, original input and taxonomy locators, and a disposition of suggest or needs_review. The MVP serves the retrieval portion of RAG. A caller can use those bounded records as context. A generated explanation or model score cannot establish correctness. A later blinded reviewer study would be grounds for adding generation.
+
+## Public interfaces
+
+| Interface | Proposed contract |
+| --- | --- |
+| CLI | Commands for fetch, build, suggest, explain, evaluate and local record-decision. Human-readable or structured JSON output. Network access confined to explicit acquisition |
+| MCP tool suggest | Accept row_text, legacy_schedule, year, snapshot and k (default 3, integer 1–10). Return a query receipt, ranked candidates, review flag, evidence summaries and component versions |
+| MCP tool explain | Accept query_id, candidate_id and snapshot. Replay the pinned ranking and return candidate-specific feature contributions, native locators and missing evidence. Reject a candidate outside that result |
+| MCP resources | `ferc://snapshot/{id}/manifest` returns public provenance; `ferc://snapshot/{id}/concept/{key}` returns a bounded concept record and source references |
+| Reviewer CLI | Explicit local write for accept/reject/defer. Record input hash and snapshot. Keep it outside the MCP capability set |
+| Frontend | Static HTML, CSS and minimal JavaScript read precomputed example packets. A case selector, candidate table, source links and ambiguity state suffice. Label the snapshot and recorded nature of the examples |
+
+Use a versioned JSON schema common to CLI JSON, stdio MCP and demo fixtures. The MCP adapter uses the official Python SDK pinned during implementation. Validate bounded strings, finite numbers, snapshot IDs, historical year range and input lengths (initial proposal: 512 characters for a literal). Return stable error codes for bad input, unavailable snapshot, unavailable source evidence, incompatible receipt and unknown candidate; include a recovery hint. Empty results and ambiguous matches are ordinary domain outcomes. An ad hoc query has user-supplied evidence instead of a fabricated legacy source locator.
+
+For stateless replay, query_id can carry a versioned, size-limited encoding of the bounded canonical request, including snapshot and ranker version. Decode, revalidate and recompute; treat the receipt as untrusted input, never as a file path or authentication token. This permits explain across CLI processes without writing private queries to a server. Receipts contain user text; keep them out of telemetry and the public demo. If caching is justified, key by snapshot, canonical query, ranker version and parameters. Reject a replay when its version is unavailable.
+
+## Evaluation protocol
+
+- **Inventory before scoring.** Publish counts for all source rows, empty or unsupported labels, out-of-catalog references, eligible positives, independently reviewed negatives and rows removed or quarantined during splitting. A blank upstream field does not establish a negative. Distinguish candidate-universe coverage from retrieval recall.
+- **Split before tuning.** Group records by schedule family. Detect exact and near-duplicate labels across partitions, keep each connected group on one side or quarantine conflicting examples. Version the grouping rules, split manifest and excluded counts. Development work uses only its partition. Test families may have been represented in the exploratory pilot; identify this exposure. Reserve genuinely unseen later data for prospective claims. Report sparse families separately.
+- **Hold the problem fixed.** Same snapshot, candidate universe, queries and tie policy for exact normalized names, global token Jaccard, BM25, and the proposed retrieval and reranking. Report candidate recall before reranking; ablate lexical fallback, account and schedule evidence. Count an exact-baseline miss as unanswered. Use a separate declared run for a compatible Valentine matcher.
+- **Report results with denominators.** For eligible positives, Recall@k is the fraction with an adjudicated target within ranks 1 through k (k = 1, 3, 5). MRR averages reciprocal rank, with zero for an unretrieved target and the ranking depth disclosed. For a frozen abstention threshold, suggestion precision is correct first suggestions divided by emitted first suggestions. Coverage is emitted suggestions divided by all scored review cases. Report reviewed no-match disposition separately. Publish each family and pooled totals; uncertainty resampling uses families when enough exist. Equivalent targets require documented adjudication.
+- **Measure the system.** Record CPU, OS, runtime, snapshot/hash, query workload and sample count. Separate fresh process/open-index latency from warmed repeat queries; disclose OS cache handling. Record p50/p95, build duration, disk usage, peak RSS and errors. Retain failing examples and a simple baseline that wins. Human time saved requires an independent timed comparison.
+
+## Security, reliability and deployment
+
+Run on an Apple Silicon MacBook using python3, the standard library and SQLite. Probe FTS5 explicitly because Python builds vary. These handle a few thousand taxonomy names without a managed service. Use small deterministic fixtures for normal CI, plus one installed-wheel/real-client MCP contract test. Keep a manifest-driven release benchmark separate from fast checks. Do not run upstream downloads during normal offline tests.
+
+Use read-only SQLite handles for serving, parameterized SQL and an allowlisted FTS expression builder with bounded tokens. Source text is untrusted data. No user-supplied URLs, SQL, filesystem paths, shell execution or background network fetches in the query interfaces. Use an HTTPS source allowlist for acquisition and check redirects; cap download and decompressed sizes. Public exports use an explicit field and file allowlist. Log timings, component versions and counts; keep raw requests, local notes and answers private. Retry transient acquisition failures with bounded backoff. Rebuild corrupt indexes from a verified snapshot. Monitor unresolved locator and schema-drift counts before accepting a release.
+
+The installable Python wheel and local stdio server perform live retrieval. Cloudflare Pages is a good fit for the future static walkthrough and public benchmark report. Visitors there can inspect recorded cases. Arbitrary queries run on the local CLI or local MCP server. Hosted dynamic search would require a separately scoped authenticated backend, publication policy, abuse limits and cost review.
+
+## Decision record and trade-offs
+
+| Decision | Rationale and condition for reconsideration |
+| --- | --- |
+| D1. SQLite plus local source cache | Portable build and predictable joins on one laptop. PostgreSQL or a managed search cluster would add operations; revisit only after profiling a larger corpus or concurrent users |
+| D2. Lexical and contextual retrieval first | Source names, abbreviations, accounts and schedule evidence are inspectable. Revisit dense retrieval only for a measured residual error class against the best lexical baseline |
+| D3. Read-only MCP and separate human review | One shared query contract avoids divergent answers. Human decisions remain attributable and cannot silently alter retrieval or benchmark labels |
+| D4. Immutable snapshots and offline labels | Rebuilds, evaluations and explanations must agree on inputs. Added disk and staging cost is acceptable at the proposed scale |
+| D5. Static public walkthrough, live local engine | Supports a no-key demo while limiting redistribution and hosting costs. Dynamic public deployment needs a demonstrated use case |
+| D6. Evidence packets before generation | Fixed records permit direct grading, offline use and a bounded context budget. Add generation only if blinded reviewer outcomes justify it |
+
+**Budget and limits.** Aim for four weeks and 45–55 hours for the core MVP. Expect $0 incremental paid API or hosting cost with local compute and a static demo within available free-tier limits. Under 1 GB for metadata and indexes is an estimate to verify. Repeated releases, caches and raw inputs increase total disk. Legacy-specific or DBF-only concepts, concept splits, missing references and ambiguous accounting terms limit coverage. The benchmark inherits PUDL's scope and may underrepresent the hardest new data. A private decision log and a public demonstration do not establish adoption or reviewer time saved.

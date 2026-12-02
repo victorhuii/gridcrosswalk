@@ -9,10 +9,10 @@ Depends on the completed research report and the owner's authorization to publis
 - [x] Choose GridCrosswalk, create the matching Desktop folder and initialize Git on main.
 - [x] Preserve the selected research, source links, pilot recipe, hashes and caveats.
 - [x] Add ignore rules and a README describing the planning status.
-- [ ] Create the public remote with its description, assign topics and verify ownership.
-- [ ] Document the architecture, interfaces, evaluation, decisions and operating budget.
-- [ ] Record agent conventions, phase dependencies and acceptance criteria.
-- [ ] Review the publishable tree, Markdown links, diagrams and ignore behavior. Commit and push the planning milestone, then compare local and remote main.
+- [x] Create the public remote with its description, assign topics and verify ownership.
+- [x] Document the architecture, interfaces, evaluation, decisions and operating budget.
+- [x] Record agent conventions, phase dependencies and acceptance criteria.
+- [x] Review the publishable tree, Markdown links, diagrams and ignore behavior. Commit and push the planning milestone, then compare local and remote main.
 
 **Deliverables:** README, research record, architecture, roadmap, agent conventions, ignore rules and public repository. **Acceptance:** matching main revisions, clean working tree, correct public metadata and documentation only. Stop for architecture review.
 
