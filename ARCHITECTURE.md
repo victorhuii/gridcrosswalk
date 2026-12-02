@@ -1,6 +1,6 @@
 # GridCrosswalk architecture
 
-**Phase 1 foundation.** Ingestion, snapshot publication and initial indexes are implemented. Ranking and MCP describe the planned interfaces. Work is sequenced in [ROADMAP.md](ROADMAP.md).
+**Phase 2 implementation.** Local ingestion, ranking, replay, evidence resources and stdio MCP are implemented. The evaluation protocol and frontend remain planned. Work is sequenced in [ROADMAP.md](ROADMAP.md).
 
 ## Problem and user workflow
 
@@ -87,16 +87,16 @@ One schema row or concept occurrence is the evidence unit. A suggestion carries 
 
 | Interface | Proposed contract |
 | --- | --- |
-| CLI | Commands for fetch, build, suggest, explain, evaluate and local record-decision. Human-readable or structured JSON output. Network access confined to explicit acquisition |
-| MCP tool suggest | Accept row_text, legacy_schedule, year, snapshot and k (default 3, integer 1–10). Return a query receipt, ranked candidates, review flag, evidence summaries and component versions |
+| CLI | Commands for fetch, build, inspect, suggest, explain, serve and local record-decision. JSON output. Evaluation is Phase 3. Network access confined to explicit acquisition |
+| MCP tool suggest | Accept row_text plus optional legacy_schedule, year, row_number, snapshot, native_group, method, review thresholds and k (default 3, integer 1–10). Return a query receipt, ranked candidates, review flag, evidence summaries and component versions |
 | MCP tool explain | Accept query_id, candidate_id and snapshot. Replay the pinned ranking and return candidate-specific feature contributions, native locators and missing evidence. Reject a candidate outside that result |
-| MCP resources | `ferc://snapshot/{id}/manifest` returns public provenance; `ferc://snapshot/{id}/concept/{key}` returns a bounded concept record and source references |
+| MCP resources | `ferc://snapshot/{id}/manifest` returns public provenance; `ferc://snapshot/{id}/concept/{key}` returns a bounded concept record and source references. The active public manifest is also discoverable at `ferc://active/manifest` |
 | Reviewer CLI | Explicit local write for accept/reject/defer. Record input hash and snapshot. Keep it outside the MCP capability set |
 | Frontend | Static HTML, CSS and minimal JavaScript read precomputed example packets. A case selector, candidate table, source links and ambiguity state suffice. Label the snapshot and recorded nature of the examples |
 
-Use a versioned JSON schema common to CLI JSON, stdio MCP and demo fixtures. The MCP adapter uses the official Python SDK pinned during implementation. Validate bounded strings, finite numbers, snapshot IDs, historical year range and input lengths (initial proposal: 512 characters for a literal). Return stable error codes for bad input, unavailable snapshot, unavailable source evidence, incompatible receipt and unknown candidate; include a recovery hint. Empty results and ambiguous matches are ordinary domain outcomes. An ad hoc query has user-supplied evidence instead of a fabricated legacy source locator.
+The CLI and MCP use the same Query validation and result builder. The pinned official Python SDK v1.29.0 supplies stdio transport, input schemas and tool annotations for the existing host ecosystem. Tools return JSON in both structured and text content. Domain tool errors carry a stable code and recovery hint. Transport/schema errors are handled by the SDK. Response packets cap serialized evidence at 24 KiB, and SQLite reads have a two-second progress-handler budget. The SDK integration suite exercises negotiation, schema validation, resource discovery and replay over a real subprocess.
 
-For stateless replay, query_id can carry a versioned, size-limited encoding of the bounded canonical request, including snapshot and ranker version. Decode, revalidate and recompute; treat the receipt as untrusted input, never as a file path or authentication token. This permits explain across CLI processes without writing private queries to a server. Receipts contain user text; keep them out of telemetry and the public demo. If caching is justified, key by snapshot, canonical query, ranker version and parameters. Reject a replay when its version is unavailable.
+The receipt is a bounded base64url encoding of the canonical request, ranker version, snapshot and database hash. Replay revalidates and recomputes the original query and checks receipt equality before returning a candidate. Receipts are unsigned and contain the input text. They are neither authorization nor proof that a particular human made a request. Prior snapshots can be replayed while their manifests and database artifacts remain available. The local reviewer log stores a receipt hash, decision, candidate, ranker, snapshot and timestamp. A correction atomically appends one successor to the referenced decision.
 
 ## Evaluation protocol
 
@@ -108,11 +108,11 @@ For stateless replay, query_id can carry a versioned, size-limited encoding of t
 
 ## Security, reliability and deployment
 
-Run on an Apple Silicon MacBook using python3, the standard library and SQLite. Probe FTS5 explicitly because Python builds vary. These handle a few thousand taxonomy names without a managed service. Use small deterministic fixtures for normal CI, plus one installed-wheel/real-client MCP contract test. Keep a manifest-driven release benchmark separate from fast checks. Do not run upstream downloads during normal offline tests.
+Run on an Apple Silicon MacBook using python3, the standard library and SQLite. Install requirements-mcp.txt for the stdio adapter and protocol integration test. Probe FTS5 explicitly because Python builds vary. These handle a few thousand taxonomy names without a managed service. Use small deterministic fixtures for normal CI, plus one installed-wheel/real-client MCP contract test. Keep a manifest-driven release benchmark separate from fast checks. Do not run upstream downloads during normal offline tests.
 
 Use read-only SQLite handles for serving, parameterized SQL and an allowlisted FTS expression builder with bounded tokens. Source text is untrusted data. No user-supplied URLs, SQL, filesystem paths, shell execution or background network fetches in the query interfaces. Use an HTTPS source allowlist for acquisition and check redirects; cap download and decompressed sizes. Public exports use an explicit field and file allowlist. Log timings, component versions and counts; keep raw requests, local notes and answers private. Retry transient acquisition failures with bounded backoff. Rebuild corrupt indexes from a verified snapshot. Monitor unresolved locator and schema-drift counts before accepting a release.
 
-The installable Python wheel and local stdio server perform live retrieval. Cloudflare Pages is a good fit for the future static walkthrough and public benchmark report. Visitors there can inspect recorded cases. Arbitrary queries run on the local CLI or local MCP server. Hosted dynamic search would require a separately scoped authenticated backend, publication policy, abuse limits and cost review.
+The checkout and local stdio server perform live retrieval. Wheel packaging is planned for deployment. Cloudflare Pages is a good fit for the future static walkthrough and public benchmark report. Visitors there can inspect recorded cases. Arbitrary queries run on the local CLI or local MCP server. Hosted dynamic search would require a separately scoped authenticated backend, publication policy, abuse limits and cost review.
 
 ## Decision record and trade-offs
 

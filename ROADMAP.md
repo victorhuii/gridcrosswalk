@@ -37,10 +37,12 @@ Verified locally with the public pinned inputs. The repeated build matched the l
 - [x] Freeze evaluation partitions and feature allowlists before inspecting development errors. See the pinned split receipt and retrieval inputs in ARCHITECTURE.md.
 - [x] Implement exact-name and Jaccard reference paths, global BM25, trigram fallback and a bounded candidate union. Retain a global search path when schedule evidence is missing.
 - [x] Add separately attributable account and schedule features, deterministic ties and a configurable review threshold. Keep evidence anchors for both inputs.
-- [ ] Expose suggest and explain via the CLI and local read-only MCP. Resolve manifest and concept resources. Add local reviewer decisions through a separate CLI.
-- [ ] Test schema validation, stale or unknown IDs, ties, unavailable evidence, ambiguity, response bounds and parity through a real MCP client.
+- [x] Expose suggest and explain via the CLI and local read-only MCP. Resolve manifest and concept resources. Add local reviewer decisions through a separate CLI.
+- [x] Test schema validation, stale or unknown IDs, ties, unavailable evidence, ambiguity, response bounds and parity through a real MCP client.
 
 **Deliverables:** working local query service, CLI, MCP contract and reviewer decision log. **Acceptance:** the same pinned request produces equivalent rankings and source evidence at both interfaces; an ambiguous fixture yields a review flag. **Optional:** cache frequently repeated rankings after measuring a need.
+
+Verified 19 tests, including CLI and official SDK stdio parity. Three real-data smoke queries matched across transports, and returned CSV and JSON locators were checked against the raw sources. The frozen split was regenerated without opening the evaluator labels. The optional ranking cache remains deferred.
 
 ## Phase 3 — Evaluation and performance benchmarks
 
