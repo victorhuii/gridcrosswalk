@@ -1,0 +1,102 @@
+# Implementation roadmap
+
+Each unchecked task is planned. The current authorization ends at Phase 0. Later phases require the owner's go-ahead after architecture review. The four-week research estimate covers a focused MVP; optional extensions and presentation work may take longer. Every phase ends with the review, documentation, verification, commit and push steps in AGENTS.md.
+
+## Phase 0 — Repository setup and architecture
+
+Depends on the completed research report and the owner's authorization to publish the design.
+
+- [x] Choose GridCrosswalk, create the matching Desktop folder and initialize Git on main.
+- [x] Preserve the selected research, source links, pilot recipe, hashes and caveats.
+- [x] Add ignore rules and a README describing the planning status.
+- [ ] Create the public remote with its description, assign topics and verify ownership.
+- [ ] Document the architecture, interfaces, evaluation, decisions and operating budget.
+- [ ] Record agent conventions, phase dependencies and acceptance criteria.
+- [ ] Review the publishable tree, Markdown links, diagrams and ignore behavior. Commit and push the planning milestone, then compare local and remote main.
+
+**Deliverables:** README, research record, architecture, roadmap, agent conventions, ignore rules and public repository. **Acceptance:** matching main revisions, clean working tree, correct public metadata and documentation only. Stop for architecture review.
+
+## Phase 1 — Foundation, database and data ingestion
+
+**Depends on:** Phase 0 and owner review.
+
+- [ ] Pin the Python runtime and check SQLite FTS5 availability on Apple Silicon. Identify any minimum supported version from actual checks.
+- [ ] Pin both upstream objects, license terms and retrieval metadata. Verify SHA-256, size bounds and required fields. Fail on unexpected changes.
+- [ ] Implement immutable source caching, explicit serving-field allowlists and separate evaluator label export. Keep the raw crosswalk outside the serving path.
+- [ ] Preserve raw literals and locations, parse namespaced concept locations, retain account numbers and record quarantine reasons. Publish the normalized snapshot atomically.
+- [ ] Test malformed records, missing fields, repeated ingest, interrupted publication and answer-column isolation using tiny permitted fixtures.
+
+**Deliverables:** reproducible manifest, SQLite schema, ingestion CLI and fixture tests. **Acceptance:** two ingests of identical inputs produce the same logical snapshot and counts; a failed replacement leaves the prior snapshot queryable. Report input, rejected and retained counts.
+
+## Phase 2 — Retrieval and MCP
+
+**Depends on:** Phase 1. Define splits before tuning retrieval choices.
+
+- [ ] Freeze evaluation partitions and feature allowlists before inspecting development errors.
+- [ ] Implement exact-name and Jaccard reference paths, global BM25, trigram fallback and a bounded candidate union. Retain a global search path when schedule evidence is missing.
+- [ ] Add separately attributable account and schedule features, deterministic ties and a configurable review threshold. Keep evidence anchors for both inputs.
+- [ ] Expose suggest and explain via the CLI and local read-only MCP. Resolve manifest and concept resources. Add local reviewer decisions through a separate CLI.
+- [ ] Test schema validation, stale or unknown IDs, ties, unavailable evidence, ambiguity, response bounds and parity through a real MCP client.
+
+**Deliverables:** working local query service, CLI, MCP contract and reviewer decision log. **Acceptance:** the same pinned request produces equivalent rankings and source evidence at both interfaces; an ambiguous fixture yields a review flag. **Optional:** cache frequently repeated rankings after measuring a need.
+
+## Phase 3 — Evaluation and performance benchmarks
+
+**Depends on:** Phase 1 snapshots and Phase 2 baselines/service.
+
+- [ ] Audit split overlap and report family sizes, repeated literals, reference coverage and exclusions. Independently adjudicate a small no-match set or report it as unavailable.
+- [ ] Tune only on development families, freeze weights, candidate caps and thresholds, then evaluate locked test families once per documented release.
+- [ ] Compare exact, Jaccard, BM25 and contextual ranking; ablate trigram, account and schedule features. Report Recall@1/3/5, MRR and precision versus suggestion coverage.
+- [ ] Measure warm and cold latency, candidate counts, ingest time, disk and peak RSS. Publish environment, repetitions, denominator definitions and failure cases.
+
+**Deliverables:** offline benchmark entry point, split manifest, per-family report and failure examples. **Acceptance:** another run reproduces quality counts on pinned inputs. Report timing variability separately and retain the best simple baseline even if the proposed model loses. **Optional:** compatible Valentine comparison or a prospective release evaluation.
+
+## Phase 4 — Frontend and visual demonstrations
+
+**Depends on:** Phase 2 query contract and Phase 3 recorded evidence.
+
+- [ ] Build a small static review walkthrough using approved exported packets, candidate evidence, component scores and source links.
+- [ ] Show an abbreviation and an ambiguous or misleading match. Mark fixtures, recorded results and missing evidence explicitly.
+- [ ] Check keyboard navigation, mobile layout and error/empty states. Capture actual screenshots.
+
+**Deliverables:** static demo and two traceable examples. **Acceptance:** a reader can explain one ranking and one deferral using linked source evidence. The demo labels its snapshot and scope. **Optional:** local live UI sharing the same service if readers need arbitrary input.
+
+## Phase 5 — Deployment and integration
+
+**Depends on:** Phases 2–4 and redistribution clearance for public artifacts.
+
+- [ ] Package and install the local Python CLI/stdio server in a fresh virtual environment.
+- [ ] Run a client smoke test against an installed release, including resource reads and error handling.
+- [ ] Publish the static walkthrough on Cloudflare Pages when authorized for deployment. Inspect the upload allowlist and verify public links and source hashes.
+
+**Deliverables:** install instructions, client configuration example, static site and verification record. **Acceptance:** clean local setup can reproduce a suggestion; public demo serves only approved static material. **Optional:** remote API only after a new architecture decision on auth, abuse limits, storage and cost.
+
+## Phase 6 — Engineering audit and improvements
+
+**Depends on:** a runnable release candidate and benchmark.
+
+- [ ] Audit data leakage, untrusted inputs, SQL parameterization, query limits, local permissions, source anchors and snapshot recovery.
+- [ ] Profile the slowest workload and compare any optimization against the same correctness oracle and reference corpus.
+- [ ] Resolve material issues, add regression fixtures and record trade-offs. Document remaining limitations.
+
+**Deliverables:** dated audit, fixes with tests and updated benchmark where affected. **Acceptance:** published evidence matches the release; every unresolved material risk has a documented consequence and disposition. **Optional:** inspect larger releases if the local budget permits.
+
+## Phase 7 — GitHub presentation and educational documentation
+
+**Depends on:** Phases 3–6.
+
+- [ ] Add verified quickstart, demo and architecture links, sample output and a short explanation of DBF-to-XBRL mapping.
+- [ ] Explain fusion, data leakage, abstention and the strongest baseline using one real failure. Credit PUDL, source terms and any reused work.
+- [ ] Verify commands on a clean checkout, public links, screenshot labels and repository metadata.
+
+**Deliverables:** release README, evidence figures and concise portfolio page. **Acceptance:** a new reader can reproduce a result and identify its source, denominator and limitations. **Optional:** prepare a focused upstream fixture or issue for owner review.
+
+## Phase 8 — Resume and interview preparation
+
+**Depends on:** Phase 7 and measured outcomes from Phase 3.
+
+- [ ] Write one backend and one retrieval/data-engineering bullet, with a release reference for every number.
+- [ ] Prepare a two-minute demo, an architecture walkthrough and answers about the baseline, a failure, and a decision to defer a match.
+- [ ] Verify which implementation was personally contributed and which data or labels came from upstream.
+
+**Deliverables:** evidence-linked bullet bank and interview notes. **Acceptance:** every claim is reproducible or explicitly qualitative. **Optional:** add reviewer-time or adoption evidence only after independent use is observed.
