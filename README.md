@@ -1,75 +1,108 @@
 # GridCrosswalk
 
-GridCrosswalk is a local project for matching legacy electric utility filing rows to modern FERC Form 1 XBRL concepts.
+[Recorded demo](https://gridcrosswalk.pages.dev/) · [Walkthrough](WALKTHROUGH.md) · [Architecture](ARCHITECTURE.md) · [Benchmarks](benchmark/RESULTS.md) · [Audit](AUDIT.md) · [Deployment](DEPLOYMENT.md)
 
-**Phase 3 is complete.** On 360 judged family-held-out rows, hybrid Recall@1 was 91.1%, compared with 87.2% for token Jaccard and 86.9% for BM25. The report includes the test exclusions, score ablations, citation audit, and local MCP timings. [Benchmark results](benchmark/RESULTS.md) · [Reproduction commands](benchmark/README.md)
+GridCrosswalk ranks modern XBRL concepts for legacy FERC Form 1 utility filing rows. A curator can compare mappings, inspect the sources and defer ambiguous matches. A pipeline developer can replay the same request against a pinned snapshot.
 
-## Recorded review walkthrough
+In legacy FoxPro DBF tables, a label such as `(413) Exp. of Elec. Plt. Leas. to Others` identifies a row within a reporting schedule and year. Modern XBRL describes financial concepts with machine-readable names. A wrong mapping can break comparisons across the two formats. PUDL maintains the crosswalk and publishes integrated tables. GridCrosswalk adds a row-level review workflow and grades its ranking against PUDL's mappings offline. [Research and prior work](RESEARCH.md)
 
-[Open the Cloudflare Pages demo](https://gridcrosswalk.pages.dev/) · [Install the local wheel and MCP server](DEPLOYMENT.md)
+![Recorded lease-expense query with ranked concepts, feature scores and source citations](docs/screenshots/review-desktop.png)
 
-Compare methods on two actual FERC rows and inspect the source citations, score contributions and MCP exchange. [Run the walkthrough](demo/README.md) · [Desktop screenshot](docs/screenshots/review-desktop.png) · [Mobile screenshot](docs/screenshots/review-mobile.png)
+## Try the recorded demo
+
+1. Open **Plant lease expense**. Account 413 and lexical matching put `expenses_of_electric_plant_leased_to_others` first.
+2. Switch to FTS5 BM25 or token Jaccard to compare the same input against a baseline.
+3. Open **Electric plant total** to see the review flag on a close result.
+4. Expand the MCP section for recorded `suggest` and `explain` exchanges and the actual tool schemas.
+
+Cloudflare Pages serves curated captures from the pinned SQLite snapshot. For arbitrary input, run the live local CLI or stdio MCP server. [Public walkthrough](https://gridcrosswalk.pages.dev/) · [Mobile screenshot](docs/screenshots/review-mobile.png) · [Demo capture](demo/README.md)
+
+## System
+
+```mermaid
+flowchart LR
+    A["Pinned PUDL CSV and taxonomy JSON"] --> I["Verified local ingestion"]
+    I --> S["Read-only SQLite snapshot"]
+    I --> E["Offline evaluator judgments"]
+    S --> R["Shared retrieval service"]
+    R --> C["Local CLI and stdio MCP"]
+    R --> B["Held-out benchmark"]
+    E --> B
+    B --> P["Recorded Pages demo"]
+    C --> P
+```
+
+```mermaid
+flowchart LR
+    Q["Legacy label and coordinates"] --> N["Normalize text and identify account"]
+    N --> L["Exact name, BM25 and trigram lookup"]
+    L --> U["Bounded candidate union"]
+    U --> R["Rerank with lexical and native metadata"]
+    R --> G["Score and margin check"]
+    G --> O["Cited shortlist and review flag"]
+```
+
+- **Storage.** Python verifies source bytes, builds a SQLite file and atomically publishes its manifest. Prior readers retain their snapshots. The index serves legacy literals and taxonomy concepts. Reference mappings stay in offline evaluator files.
+- **Ranking.** SQLite FTS5 and indexed character trigrams cover exact wording and partial spelling. A deterministic reranker uses account and schedule evidence. A score and margin rule routes weak, close or conflicting results to review.
+- **Integration.** The CLI and read-only MCP tools call the same service. `suggest` returns ranked concepts and citations. `explain` replays a valid receipt on the pinned snapshot. Resources expose the manifest and concept evidence. Review decisions use a separate private local database. [Architecture and trade-offs](ARCHITECTURE.md)
+
+The stack is CPython 3.14, SQLite FTS5, the official Python MCP SDK, plain HTML/CSS/JavaScript and Cloudflare Pages. Search and ingestion run with the standard library.
+
+## Measured results
+
+| Method | Recall@1 | Recall@5 | MRR@10 | Local p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Exact name | 5.6% | 5.6% | 0.056 | 0.44 ms |
+| Token Jaccard | 87.2% | 94.2% | 0.906 | 7.84 ms |
+| FTS5 BM25 | 86.9% | 93.3% | 0.900 | 1.37 ms |
+| Hybrid reranking | **91.1%** | **95.8%** | **0.933** | 6.55 ms |
+
+![Recorded held-out recall at ranks one and five across baselines and ablations](benchmark/results/retrieval.png)
+
+The benchmark judged 360 rows using one in-catalog reference per row. It held out schedule families and quarantined cross-split duplicates. The hybrid found 328 references at rank one and 348 at rank ten. It matched the reference on 246 of 254 suggestions, for 96.9% precision at 70.6% coverage on eligible rows. All 360 legacy and 3,600 taxonomy citations resolved. The audit reproduced the hit counts from the native source judgments.
+
+Timing used 64 seeded development queries, three passes and three returned candidates on an Apple M1 Pro. The single-worker hybrid measured 6.55 ms p95. Persistent stdio `suggest` measured 8.18 ms p95. A cached full build took about 0.49 s. [Latency chart](benchmark/results/latency.png) · [Methodology and complete results](benchmark/RESULTS.md) · [Independent audit](AUDIT.md)
 
 ## Run locally
 
-Ingestion and retrieval use the standard library. The optional MCP adapter uses the official Python SDK. The verified environment is CPython 3.14.2 with SQLite 3.50.4 on Apple Silicon macOS. Use a Python build with FTS5 and STRICT table support. The CLI can ingest and search without installing packages.
+Use Python 3.14 with SQLite FTS5 and STRICT table support. The tested interpreter is pinned in `.python-version`.
 
-```shell
+```sh
+git clone https://github.com/victorhuii/gridcrosswalk.git
+cd gridcrosswalk
 python3 -m gridcrosswalk doctor
 python3 -m gridcrosswalk fetch
 python3 -m gridcrosswalk build
-python3 -m gridcrosswalk inspect
-python3 -m unittest discover -s tests -v
+python3 -m gridcrosswalk suggest '(413) Exp. of Elec. Plt. Leas. to Others' \
+  --legacy-schedule f1_accumdepr_prvsn --year 1994 --row-number 4
 ```
 
-Run from the repository root. Commands use `data/` by default. Pass `--data-dir /path/to/store` before the subcommand to use another store. Only `fetch` uses the network, and a verified cache hit skips downloading. Use `fetch --mapping-file /path/to/mapping.csv --taxonomy-file /path/to/taxonomy.json` to import local copies. Both have to match the lock.
+Expect `suggest`, a top score near 0.597 and CSV record 514. For a close result, run `python3 -m gridcrosswalk suggest 'Accumulated depreciation' -k 3`. The local store defaults to `data/`. To choose another store, pass `--data-dir` before the subcommand. [Follow the query through the code](WALKTHROUGH.md)
 
-`inspect` reports the active database path, schema version, observed input checksums and row counts. The read-only `gridcrosswalk.storage.open_snapshot` connection is the entry point for snapshot readers. FTS5 row IDs match concept IDs, and native location records link through concept occurrences.
+### MCP client
 
-## Updates and recovery
-
-A new data revision needs a reviewed lock with exact URLs, sizes, SHA-256 digests and source terms. Pass the same `--lock /path/to/lock.json` to `fetch` and `build`. The source cache reuses unchanged blobs. Each revision builds its own complete index. A successful build atomically switches the active manifest. Earlier manifests and indexes are retained locally.
-
-Rerun `build` after an interrupted build. It verifies the cached inputs and can regenerate a corrupt SQLite artifact. For a damaged source cache entry, use `fetch` with a verified local copy or clear only the damaged blob and fetch it again. Review `data/quarantine/` for skipped records. Offline labels stay under `data/evaluation/`.
-
-## Data and evidence
-
-Credit Catalyst Cooperative and its Public Utility Data Liberation project for the DBF-to-XBRL crosswalk and taxonomy metadata. The crosswalk is available from the pinned upstream source tree under its MIT repository terms. Catalyst lists PUDL data and documentation under CC BY 4.0. This repository publishes the locks, transforms, aggregate counts and synthetic test fixtures. Upstream blobs, derived databases and answer files stay local. The input artifacts are schema metadata and curated mappings, with no filer-level financial statements or account credentials required. [PUDL licensing](https://github.com/catalyst-cooperative/pudl#licensing) · [Pinned crosswalk license](https://github.com/catalyst-cooperative/pudl/blob/9daa77ac88ebdc63dcf0193b4d75a506172b1a35/LICENSE.txt) · [Data access](https://docs.catalyst.coop/pudl/en/stable/data_access.html)
-
-The pinned build retained 3,904 of 3,958 legacy rows across 100 schedules. It indexed 2,783 unique names, 3,731 native occurrences, 15,821 form locations and 121,209 trigram postings. The 15,917,056-byte index matched its first build on repeat. These are ingestion counts. See the original research for the separate feasibility pilot. [Research](RESEARCH.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contributor instructions](AGENTS.md)
-
-## Search the pinned snapshot
-
-Build the snapshot first. Provide the exact stored row literal and coordinates to obtain a legacy CSV citation. Free-text input also works.
-
-```shell
-python3 -m gridcrosswalk suggest 'Depreciation Expense (403)' --legacy-schedule f1_income_stmnt --year 1994 --row-number 6
-python3 -m gridcrosswalk suggest 'Accumulated depreciation' -k 3
-python3 -m gridcrosswalk explain "$QUERY_ID" "$CANDIDATE_ID" --snapshot "$SNAPSHOT"
-python3 -m gridcrosswalk record-decision "$QUERY_ID" defer --snapshot "$SNAPSHOT"
-```
-
-Use the `query_id`, `candidate_id` and `snapshot` returned by suggest for replay. Receipts contain the original query in encoded form. Keep them private when the input is private. To review a specific candidate, choose `accept` or `reject` and supply `--candidate-id`. To correct a local decision against the same receipt, pass `--supersedes` with its decision ID. The log is in the local data directory.
-
-Compare the reference paths with `--method exact`, `--method jaccard` or `--method bm25`. Use `--native-group` to limit every search lane to a known taxonomy group. `--min-score` and `--min-margin` change the hybrid review thresholds and are recorded in the receipt.
-
-## MCP over stdio
-
-Install the official SDK in a local environment and run the integration suite with that environment active.
-
-```shell
+```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install -r requirements-mcp.txt
+python3 -m pip install '.[mcp]'
+python3 scripts/smoke_installed.py --data-dir data
 python3 -m unittest discover -s tests -v
 ```
 
-Configure a local MCP host with the environment's absolute Python path and a command like the following. The working directory should be the GridCrosswalk checkout.
+Configure the host to launch `python3 -m gridcrosswalk --data-dir /absolute/path/to/data serve` using the virtual environment's absolute Python path. The smoke test invokes both tools, reads both resource types and checks the unknown-snapshot error. The release passed 30 automated tests, including transport and recovery checks. [Installable wheel and configuration template](DEPLOYMENT.md) · [CI](https://github.com/victorhuii/gridcrosswalk/actions)
 
-```shell
-python3 -m gridcrosswalk --data-dir /path/to/gridcrosswalk/data serve
-```
+## Repository
 
-The server exposes read-only `suggest` and `explain`. Its active manifest is at `ferc://active/manifest`. To pin evidence, use the result's snapshot and concept resource URI. Tools expose structured JSON and a text representation for clients that consume text blocks.
+| Path | Contents |
+| --- | --- |
+| [gridcrosswalk/](gridcrosswalk/) | CLI, SQLite migration, ingestion, ranker, evidence assembly and MCP adapter |
+| [benchmark/](benchmark/) | Frozen cohort, metrics, system trials, failure analysis and raw-judgment cross-check |
+| [demo/](demo/) | Recorded walkthrough, capture and deployment bundle |
+| [tests/](tests/) | Unit, transport, provenance, integrity and recovery tests |
+| [docs/](docs/) | Portfolio summary and screenshots |
 
-On the pinned PUDL snapshot, “Depreciation Expense (403)” from the 1994 income statement suggested `depreciation_expense`. The total electric plant in service row ranked `electric_plant_in_service` first and asked for review because the margin was small. An ad hoc “(407) Regulatory debits” query ranked `regulatory_debits` first and asked for review due to an account conflict. The CLI and SDK stdio client agreed on results and citations. These are examples of system behavior. Held-out metrics and limitations are in the [benchmark report](benchmark/RESULTS.md).
+## Limits and attribution
+
+Balance-sheet schedules account for 316 of 360 judged rows. Giving each of the 195 distinct judged literals equal weight reduced hybrid top-one accuracy to 88.2%. The source release appeared in earlier feasibility work, and the benchmark has no independently adjudicated no-match set. A new taxonomy release and curated unmappable rows would improve the evidence. An MCP host can use the extractive evidence for retrieval-augmented generation. GridCrosswalk's retrieval uses no language model or embedding API. [Audit and remaining risks](AUDIT.md) · [Failure examples](benchmark/FAILURES.md)
+
+Source mappings and taxonomy metadata come from Catalyst Cooperative's Public Utility Data Liberation project. The pinned crosswalk has MIT repository terms, and PUDL lists data and documentation under CC BY 4.0. Raw sources, evaluator labels, review decisions and SQLite artifacts stay in the local data directory. [Source lock](gridcrosswalk/sources.json) · [PUDL licensing](https://github.com/catalyst-cooperative/pudl#licensing) · [Portfolio summary](docs/PORTFOLIO.md)

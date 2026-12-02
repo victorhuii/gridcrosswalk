@@ -1,6 +1,6 @@
 # GridCrosswalk architecture
 
-**Phase 6 implementation.** Local ingestion, ranking, replay, stdio MCP, offline benchmarks and the recorded review frontend are implemented. Work is sequenced in [ROADMAP.md](ROADMAP.md).
+GridCrosswalk implements local ingestion, ranked evidence retrieval, replay, stdio MCP, offline benchmarks and a recorded review site. [Query walkthrough](WALKTHROUGH.md) · [Deployment](DEPLOYMENT.md) · [Roadmap](ROADMAP.md)
 
 ## Problem and user workflow
 
@@ -9,6 +9,12 @@ FERC Form 1 records the finances and operations of electric utilities. In legacy
 A PUDL maintainer or energy-data curator selects a legacy row, inspects three plausible concepts and their native source locations, then accepts one or defers the row. A pipeline developer can replay that query against a pinned release. A downstream analyst can inspect how the mapping was suggested. A suggestion does not change an upstream crosswalk or a filing.
 
 PUDL supplies integrated tables, existing mappings and data-access guidance. Valentine supplies general-purpose schema matchers. The project adds an independently runnable row-to-concept retrieval benchmark and a small review interface which explains exactly how the ranking was produced. Coverage starts with the published PUDL FERC-1 inputs. Other forms, arbitrary enterprise schemas and automated filing corrections are outside the MVP. [Prior work and evidence](RESEARCH.md)
+
+## MCP, retrieval and RAG
+
+The Model Context Protocol lets a host discover tools and read resources through a common contract. Here it gives a local assistant the same lookup and explanation capabilities as the CLI. The Python SDK handles the stdio message transport. The ranker can be run and tested independently of the protocol.
+
+Retrieval-augmented generation supplies external evidence to a model before generation. GridCrosswalk provides the retrieval stage by returning exact schema metadata and citations. Each evidence packet can serve a human reviewer or an MCP host that composes an answer. The local service does not generate text or call an embedding service. Concept names, their character trigrams, account references and schedule locations carry the signals used for ranking. The frontend displays recorded exchanges and aggregate benchmark results. [Worked example](WALKTHROUGH.md)
 
 ## Components and trust boundaries
 
@@ -30,12 +36,36 @@ flowchart TD
     M --> N["Allowlisted static demo export"]
 ```
 
+## Lookup sequence
+
+```mermaid
+sequenceDiagram
+    participant Host as Local MCP host
+    participant MCP as Stdio adapter
+    participant Service as Retrieval service
+    participant DB as Read-only SQLite snapshot
+    Host->>MCP: suggest with row text and coordinates
+    MCP->>Service: Validated Query
+    Service->>DB: Select snapshot and query candidate indexes
+    DB-->>Service: Concept IDs and native occurrences
+    Service->>Service: Fuse scores and apply review rules
+    Service->>DB: Resolve legacy and taxonomy locators
+    DB-->>Service: Source references
+    Service-->>MCP: Ranked evidence and replay receipt
+    MCP-->>Host: Structured tool result
+    Host->>MCP: explain with receipt and candidate ID
+    MCP->>Service: Replay on the pinned snapshot
+    Service-->>Host: Candidate-specific evidence via MCP
+```
+
+The hosted browser follows a separate data flow. The official SDK client records selected local calls, then the exporter projects them into public JSON. The browser renders that JSON and the stored benchmark tables from Pages. No browser request opens the dataset or executes a local tool. [Capture](demo/export.py) · [Renderer](demo/app.js)
+
 ## Ingestion and storage
 
 1. An explicit fetch command resolves a pinned release or operator-supplied local file. A manifest records provider, exact source URL, retrieval time, hash, bytes, format, license and parser version. Input adapters have size/time limits. A checksum mismatch fails before promotion. The mapping URL is pinned by Git commit and the taxonomy by release. Both are also pinned by byte count and SHA-256.
 2. Parse CSV and JSON using explicit field allowlists. Preserve raw row text, legacy schedule, row number and year with a stable source locator. Normalize Unicode, whitespace and punctuation for retrieval while preserving the original text and numeric account identifiers. Retain raw taxonomy names, native schedule references and account metadata with JSON paths. Track missing fields, duplicates and rejected records by reason.
 3. Store raw blobs by SHA-256 outside Git. The importer has a separate offline label-export path. Curated target IDs from source rows, mapping notes, reviewer decisions and aliases learned from held-out mappings never enter the serving index. Taxonomy candidate IDs originate independently from taxonomy JSON. The serving package and tests should run with the raw CSV and answer database removed.
-4. Build a new SQLite file under a staging name, create indexes in a transaction and verify counts, foreign keys, integrity, source-locator resolution and FTS availability. Close it, flush completed artifacts, then atomically replace the small active-manifest file on the same local filesystem. Derive snapshot identity from canonical input hashes, projection/schema version and index configuration. Existing readers retain their original immutable database. An interrupted build leaves the previous manifest valid. Keep previous snapshots until explicitly retired.
+4. Build a new SQLite file under a staging name, create indexes in a transaction and verify counts, foreign keys, integrity and FTS availability. Close it, flush completed artifacts, then atomically replace the small active-manifest file on the same local filesystem. Derive snapshot identity from canonical input hashes, projection/schema version and index configuration. Existing readers retain their original immutable database. An interrupted build leaves the previous manifest valid. Keep previous snapshots until explicitly retired.
 
 | Entity or index | Key and purpose |
 | --- | --- |
@@ -47,7 +77,7 @@ flowchart TD
 | Evaluation store | Separate local JSON file with row-to-reference records and raw label classifications. Split assignments and adjudication belong to the evaluation phase |
 | Decision log | Separate writable local SQLite file; append decision, candidate, snapshot, ranker/version, input hash and timestamp. A correction appends a superseding decision |
 
-## Phase 1 storage details
+## Snapshot storage details
 
 - Keep a SHA-256 raw cache and local acquisition receipts. Store the lock, receipts, integrity digest and counts in the active manifest. Only the fetch command attempts network access.
 - Use logical CSV record numbers, counting the header as record 1, and RFC 6901 JSON pointers for taxonomy evidence. Keep a reason and source locator for each quarantined record. Serving rows retain original literals and a Unicode-normalized form with numbers intact.
@@ -55,11 +85,11 @@ flowchart TD
 - Apply the versioned initial migration to a fresh database. The source hashes, SQL and projection version identify the logical snapshot. A content hash identifies the resulting SQLite bytes. A revised schema rebuilds from source. This keeps existing readers pinned to their original database and avoids in-place migrations.
 - Refresh at the source-object level. Verified unchanged objects are reused, while the full index is rebuilt for this corpus size. Retain the prior active manifest on failure before promotion. Retained artifacts require manual disk management.
 
-## Frozen Phase 2 inputs
+## Frozen evaluation inputs
 
-The [partition receipt](PHASE2-PARTITION.json) identifies the frozen assignment for the pinned corpus. Recreate it with `python3 -m gridcrosswalk.partitions`. Entire schedule families stay together. Balance sheet and electric operating revenue were reserved to include documented crosswalk schedules. The remaining families use a deterministic SHA-256 bucket. A test row with an exact normalized-label overlap or token-set Jaccard of at least 0.9 with a development row is quarantined. The near-duplicate rule applies to sets of at least three tokens. The published counts cover serving rows. Eligibility against offline labels is a Phase 3 check, and prior pilot exposure still applies.
+The [partition receipt](PHASE2-PARTITION.json) identifies the frozen assignment for the pinned corpus. Recreate it with `python3 -m gridcrosswalk.partitions`. Entire schedule families stay together. Balance sheet and electric operating revenue were reserved to include documented crosswalk schedules. The remaining families use a deterministic SHA-256 bucket. A test row with an exact normalized-label overlap or token-set Jaccard of at least 0.9 with a development row is quarantined. The near-duplicate rule applies to sets of at least three tokens. The published counts cover serving rows. Eligibility is checked against offline labels. Prior pilot exposure still applies.
 
-The initial retrieval features are normalized row text and canonical concept name, explicit parenthesized account prefix and native account reference, and legacy schedule tokens or page number compared with native group or Form 1 schedule metadata. Year and row number locate evidence. Explicit native group filtering uses the indexed native group. Raw mappings, labels, mapping notes and reviewer decisions are excluded from the ranker. No ranking thresholds are fitted to this split during Phase 2.
+The initial retrieval features are normalized row text and canonical concept name, explicit parenthesized account prefix and native account reference, and legacy schedule tokens or page number compared with native group or Form 1 schedule metadata. Year and row number locate evidence. Explicit native group filtering uses the indexed native group. Raw mappings, labels, mapping notes and reviewer decisions are excluded from the ranker. The offline benchmark chooses and records the operating point on the development partition.
 
 ## Ranking and evidence retrieval
 
@@ -79,13 +109,13 @@ The hybrid ranker unions up to 48 candidates from each of exact-name lookup, glo
 
 The lexical score is 1 for an exact normalized name. Otherwise it is 40% BM25 (negate SQLite's score, then divide by the strongest hit), 40% token Jaccard and 20% trigram Jaccard. The final score is 80% lexical, 12% exact account and 8% schedule. Schedule compatibility uses an explicit DBF page prefix matched to a native Form 1 page, or overlap between independently expanded legacy schedule tokens and native group words. The occurrence carrying the strongest metadata is cited first. Sort ties by ascending concept ID, which is assigned in canonical-name order.
 
-Phase 2 defaults are provisional heuristics. A score below 0.42, lexical score below 0.35, margin under 0.08, missing candidates or an explicit conflicting account causes review. Margin is computed before trimming to the requested number of results. The score and margin cutoffs are request parameters and are part of the receipt. Reference methods always defer judgement.
+The current review defaults are empirically checked heuristics, not probability estimates. A score below 0.42, lexical score below 0.35, margin under 0.08, missing candidates or an explicit conflicting account causes review. Margin is computed before trimming to the requested number of results. The score and margin cutoffs are request parameters and are part of the receipt. Reference methods always defer judgement.
 
 One schema row or concept occurrence is the evidence unit. A suggestion carries one selected taxonomy occurrence and one form location per candidate, with omitted occurrence counts. Indexed legacy input gets a CSV citation only after an exact literal and unambiguous coordinate match. The MCP resource can provide up to four occurrences. These extractive evidence packets are the retrieval stage for a host doing RAG. They require no embeddings, vector index or text generator. The snapshot lifecycle from Phase 1 batches index refreshes. Caching remains optional until a workload demonstrates a need.
 
 ## Public interfaces
 
-| Interface | Proposed contract |
+| Interface | Implemented contract |
 | --- | --- |
 | CLI | Commands for fetch, build, inspect, suggest, explain, serve and local record-decision. JSON output. Offline evaluation runs through the benchmark module. Network access confined to explicit acquisition |
 | MCP tool suggest | Accept row_text plus optional legacy_schedule, year, row_number, snapshot, native_group, method, review thresholds and k (default 3, integer 1–10). Return a query receipt, ranked candidates, review flag, evidence summaries and component versions |
@@ -129,4 +159,4 @@ The installable wheel and local stdio server perform live retrieval. The browser
 | D5. Static public walkthrough, live local engine | Supports a no-key demo while limiting redistribution and hosting costs. Dynamic public deployment needs a demonstrated use case |
 | D6. Evidence packets before generation | Fixed records permit direct grading, offline use and a bounded context budget. Add generation only if blinded reviewer outcomes justify it |
 
-**Budget and limits.** Aim for four weeks and 45–55 hours for the core MVP. Expect $0 incremental paid API or hosting cost with local compute and a static demo within available free-tier limits. Under 1 GB for metadata and indexes is an estimate to verify. Repeated releases, caches and raw inputs increase total disk. Legacy-specific or DBF-only concepts, concept splits, missing references and ambiguous accounting terms limit coverage. The benchmark inherits PUDL's scope and may underrepresent the hardest new data. A private decision log and a public demonstration do not establish adoption or reviewer time saved.
+**Operating limits.** The public demo uses the existing Cloudflare Pages free tier. Retrieval and evaluation run on the user's machine with no paid service calls. The pinned SQLite artifact is 15,917,056 bytes. Each retained snapshot requires local disk space. DBF-only concepts, taxonomy splits and incomplete native references limit coverage. The benchmark has no independently adjudicated no-match set. [Deployment](DEPLOYMENT.md) · [Audit](AUDIT.md)

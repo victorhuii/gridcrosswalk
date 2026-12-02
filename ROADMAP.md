@@ -100,11 +100,13 @@ The review log now uses owner-only permissions for new files and restores them o
 
 **Depends on:** Phases 3–6.
 
-- [ ] Add verified quickstart, demo and architecture links, sample output and a short explanation of DBF-to-XBRL mapping.
-- [ ] Explain fusion, data leakage, abstention and the strongest baseline using one real failure. Credit PUDL, source terms and any reused work.
-- [ ] Verify commands on a clean checkout, public links, screenshot labels and repository metadata.
+- [x] Add verified quickstart, demo and architecture links, sample output and a short explanation of DBF-to-XBRL mapping.
+- [x] Explain fusion, data leakage, abstention and the strongest baseline using one real failure. Credit PUDL, source terms and any reused work.
+- [x] Verify commands on a clean checkout, public links, screenshot labels and repository metadata.
 
 **Deliverables:** release README, evidence figures and concise portfolio page. **Acceptance:** a new reader can reproduce a result and identify its source, denominator and limitations. **Optional:** prepare a focused upstream fixture or issue for owner review.
+
+Verified install, live suggestions and explanation, MCP connector, and deterministic evaluation from a fresh clone. All 30 tests passed. The production HTML matched the published walkthrough, and GitHub metadata points to the verified live URL. [Walkthrough](WALKTHROUGH.md) · [Portfolio summary](docs/PORTFOLIO.md)
 
 ## Phase 8 — Resume and interview preparation
 
