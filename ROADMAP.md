@@ -35,8 +35,8 @@ Verified locally with the public pinned inputs. The repeated build matched the l
 **Depends on:** Phase 1. Define splits before tuning retrieval choices.
 
 - [x] Freeze evaluation partitions and feature allowlists before inspecting development errors. See the pinned split receipt and retrieval inputs in ARCHITECTURE.md.
-- [ ] Implement exact-name and Jaccard reference paths, global BM25, trigram fallback and a bounded candidate union. Retain a global search path when schedule evidence is missing.
-- [ ] Add separately attributable account and schedule features, deterministic ties and a configurable review threshold. Keep evidence anchors for both inputs.
+- [x] Implement exact-name and Jaccard reference paths, global BM25, trigram fallback and a bounded candidate union. Retain a global search path when schedule evidence is missing.
+- [x] Add separately attributable account and schedule features, deterministic ties and a configurable review threshold. Keep evidence anchors for both inputs.
 - [ ] Expose suggest and explain via the CLI and local read-only MCP. Resolve manifest and concept resources. Add local reviewer decisions through a separate CLI.
 - [ ] Test schema validation, stale or unknown IDs, ties, unavailable evidence, ambiguity, response bounds and parity through a real MCP client.
 

@@ -75,9 +75,13 @@ flowchart LR
     V --> O["Ranked candidates, reasons and source locators"]
 ```
 
-Keep lexical scores, account matches and schedule compatibility as separate features. Use a versioned mapping from source-native schedule metadata or a documented independent rule. When no trustworthy association exists, mark that feature missing and search the full catalog. A legacy row number alone is insufficient evidence. Specify SQLite BM25 score direction and per-query normalization before combining it with trigram similarity. Use stable ordering by canonical key for final ties. Set candidate caps, feature weights and the score/margin thresholds on development families only.
+The hybrid ranker unions up to 48 candidates from each of exact-name lookup, global FTS5 BM25 and indexed character-trigram overlap. The optional native-group constraint filters every lane and its citations. Without an explicit filter, schedule evidence is a soft boost. Library entry points expose the independent exact, BM25 and original-style token-set Jaccard references.
 
-The evidence packet contains the request snapshot, ranker version, top candidates, component scores, reasons for missing features, original input and taxonomy locators, and a disposition of suggest or needs_review. The MVP serves the retrieval portion of RAG. A caller can use those bounded records as context. A generated explanation or model score cannot establish correctness. A later blinded reviewer study would be grounds for adding generation.
+The lexical score is 1 for an exact normalized name. Otherwise it is 40% BM25 (negate SQLite's score, then divide by the strongest hit), 40% token Jaccard and 20% trigram Jaccard. The final score is 80% lexical, 12% exact account and 8% schedule. Schedule compatibility uses an explicit DBF page prefix matched to a native Form 1 page, or overlap between independently expanded legacy schedule tokens and native group words. The occurrence carrying the strongest metadata is cited first. Sort ties by ascending concept ID, which is assigned in canonical-name order.
+
+Phase 2 defaults are provisional heuristics. A score below 0.42, lexical score below 0.35, margin under 0.08, missing candidates or an explicit conflicting account causes review. Margin is computed before trimming to the requested number of results. The score and margin cutoffs are request parameters and are part of the receipt. Reference methods always defer judgement.
+
+One schema row or concept occurrence is the evidence unit. A suggestion carries one selected taxonomy occurrence and one form location per candidate, with omitted occurrence counts. Indexed legacy input gets a CSV citation only after an exact literal and unambiguous coordinate match. The MCP resource can provide up to four occurrences. These extractive evidence packets are the retrieval stage for a host doing RAG. They require no embeddings, vector index or text generator. The snapshot lifecycle from Phase 1 batches index refreshes. Caching remains optional until a workload demonstrates a need.
 
 ## Public interfaces
 
