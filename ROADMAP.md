@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Each unchecked task is planned. The current authorization ends at Phase 1. The four-week research estimate covers a focused MVP; optional extensions and presentation work may take longer. Every phase ends with the review, documentation, verification, commit and push steps in AGENTS.md.
+Each unchecked task is planned. The current authorization ends at Phase 2. The four-week research estimate covers a focused MVP; optional extensions and presentation work may take longer. Every phase ends with the review, documentation, verification, commit and push steps in AGENTS.md.
 
 ## Phase 0 — Repository setup and architecture
 
@@ -34,7 +34,7 @@ Verified locally with the public pinned inputs. The repeated build matched the l
 
 **Depends on:** Phase 1. Define splits before tuning retrieval choices.
 
-- [ ] Freeze evaluation partitions and feature allowlists before inspecting development errors.
+- [x] Freeze evaluation partitions and feature allowlists before inspecting development errors. See the pinned split receipt and retrieval inputs in ARCHITECTURE.md.
 - [ ] Implement exact-name and Jaccard reference paths, global BM25, trigram fallback and a bounded candidate union. Retain a global search path when schedule evidence is missing.
 - [ ] Add separately attributable account and schedule features, deterministic ties and a configurable review threshold. Keep evidence anchors for both inputs.
 - [ ] Expose suggest and explain via the CLI and local read-only MCP. Resolve manifest and concept resources. Add local reviewer decisions through a separate CLI.

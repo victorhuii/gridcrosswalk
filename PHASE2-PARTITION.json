@@ -1,0 +1,18 @@
+{
+  "assignment_sha256": "e8ce52bfdf8c67a2fb674bbd4f412a0196c0be42a188cdbf5c2a40eaaaacdb78",
+  "counts": {
+    "development": 2807,
+    "quarantine": 432,
+    "test": 665
+  },
+  "family_counts": {
+    "development": 74,
+    "test": 9
+  },
+  "policy": "ferc-family-v1",
+  "quarantine_reasons": {
+    "exact_overlap": 430,
+    "near_overlap": 2
+  },
+  "snapshot": "9d3e77163ebf3dc23c8673dfe1494058b363125ca0b47a0243896aefcad47171"
+}

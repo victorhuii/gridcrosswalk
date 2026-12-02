@@ -55,6 +55,12 @@ flowchart TD
 - Apply the versioned initial migration to a fresh database. The source hashes, SQL and projection version identify the logical snapshot. A content hash identifies the resulting SQLite bytes. A revised schema rebuilds from source. This keeps existing readers pinned to their original database and avoids in-place migrations.
 - Refresh at the source-object level. Verified unchanged objects are reused, while the full index is rebuilt for this corpus size. Retain the prior active manifest on failure before promotion. Retained artifacts require manual disk management.
 
+## Frozen Phase 2 inputs
+
+The [partition receipt](PHASE2-PARTITION.json) identifies the frozen assignment for the pinned corpus. Recreate it with `python3 -m gridcrosswalk.partitions`. Entire schedule families stay together. Balance sheet and electric operating revenue were reserved to include documented crosswalk schedules. The remaining families use a deterministic SHA-256 bucket. A test row with an exact normalized-label overlap or token-set Jaccard of at least 0.9 with a development row is quarantined. The near-duplicate rule applies to sets of at least three tokens. The published counts cover serving rows. Eligibility against offline labels is a Phase 3 check, and prior pilot exposure still applies.
+
+The initial retrieval features are normalized row text and canonical concept name, explicit parenthesized account prefix and native account reference, and legacy schedule tokens or page number compared with native group or Form 1 schedule metadata. Year and row number locate evidence. Explicit native group filtering uses the indexed native group. Raw mappings, labels, mapping notes and reviewer decisions are excluded from the ranker. No ranking thresholds are fitted to this split during Phase 2.
+
 ## Ranking and evidence retrieval
 
 ```mermaid
