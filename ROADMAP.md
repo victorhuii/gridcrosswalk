@@ -50,8 +50,8 @@ Verified 19 tests, including CLI and official SDK stdio parity. Three real-data 
 
 - [x] Audit split overlap and report family sizes, repeated literals, reference coverage and exclusions. Independently adjudicate a small no-match set or report it as unavailable.
 - [x] Tune on development only and freeze the operating point, weights, and candidate caps.
-- [ ] Run and reproduce scoring on the locked test families.
-- [ ] Compare exact, Jaccard, BM25 and contextual ranking; ablate trigram, account and schedule features. Report Recall@1/3/5, MRR and precision versus suggestion coverage.
+- [x] Run and reproduce scoring on the locked test families.
+- [x] Compare exact, Jaccard, BM25 and contextual ranking; ablate trigram, account and schedule features. Report Recall@1/3/5, MRR and precision versus suggestion coverage.
 - [ ] Measure warm and cold latency, candidate counts, ingest time, disk and peak RSS. Publish environment, repetitions, denominator definitions and failure cases.
 
 **Deliverables:** offline benchmark entry point, split manifest, per-family report and failure examples. **Acceptance:** another run reproduces quality counts on pinned inputs. Report timing variability separately and retain the best simple baseline even if the proposed model loses. **Optional:** compatible Valentine comparison or a prospective release evaluation.
