@@ -1,6 +1,7 @@
 import asyncio
 import importlib.util
 import json
+import os
 import sqlite3
 import subprocess
 import sys
@@ -21,6 +22,24 @@ def cli(root, *args):
 
 
 class ReviewTests(unittest.TestCase):
+    def test_review_log_permissions_for_new_and_existing_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            snapshot = fixture(root)
+            receipt = suggest(root, Query("Plant Lease"))["query_id"]
+            path = root / "review.sqlite"
+            old_mask = os.umask(0o022)
+            try:
+                record_decision(root, receipt, snapshot, "defer")
+            finally:
+                os.umask(old_mask)
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            path.chmod(0o644)
+            record_decision(root, receipt, snapshot, "defer")
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            with closing(sqlite3.connect(path)) as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM decision").fetchone(), (2,))
+
     def test_review_and_correction_are_local_and_append_only(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -29,7 +29,14 @@ def record_decision(root, query_id, snapshot, action, candidate_id=None, superse
         "supersedes": supersedes,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    with closing(sqlite3.connect(root / "review.sqlite", timeout=2.0)) as db:
+    review_path = root / "review.sqlite"
+    try:
+        review_path.touch(mode=0o600, exist_ok=False)
+    except FileExistsError:
+        if review_path.is_symlink():
+            raise invalid("The review database must be a local regular file.")
+        review_path.chmod(0o600)
+    with closing(sqlite3.connect(review_path, timeout=2.0)) as db:
         db.execute("PRAGMA foreign_keys = ON")
         db.execute("""CREATE TABLE IF NOT EXISTS decision (
             id INTEGER PRIMARY KEY,
