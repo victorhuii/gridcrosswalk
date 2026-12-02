@@ -1,6 +1,6 @@
 # GridCrosswalk architecture
 
-**Phase 3 implementation.** Local ingestion, ranking, replay, stdio MCP and offline benchmarks are implemented. Work is sequenced in [ROADMAP.md](ROADMAP.md).
+**Phase 4 implementation.** Local ingestion, ranking, replay, stdio MCP, offline benchmarks and the recorded review frontend are implemented. Work is sequenced in [ROADMAP.md](ROADMAP.md).
 
 ## Problem and user workflow
 
@@ -92,7 +92,7 @@ One schema row or concept occurrence is the evidence unit. A suggestion carries 
 | MCP tool explain | Accept query_id, candidate_id and snapshot. Replay the pinned ranking and return candidate-specific feature contributions, native locators and missing evidence. Reject a candidate outside that result |
 | MCP resources | `ferc://snapshot/{id}/manifest` returns public provenance; `ferc://snapshot/{id}/concept/{key}` returns a bounded concept record and source references. The active public manifest is also discoverable at `ferc://active/manifest` |
 | Reviewer CLI | Explicit local write for accept/reject/defer. Record input hash and snapshot. Keep it outside the MCP capability set |
-| Frontend | Static HTML, CSS and minimal JavaScript read precomputed example packets. A case selector, candidate table, source links and ambiguity state suffice. Label the snapshot and recorded nature of the examples |
+| Frontend | Static HTML, CSS and JavaScript display recorded SDK packets, input schemas and Phase 3 benchmark tables. Two cited filing rows and one illustrative empty query are selectable. Exported packets exclude query receipts and carry the original ranks, evidence and elapsed call times. [Frontend](demo/README.md) |
 
 The CLI and MCP use the same Query validation and result builder. The pinned official Python SDK v1.29.0 supplies stdio transport, input schemas and tool annotations for the existing host ecosystem. Tools return JSON in both structured and text content. Domain tool errors carry a stable code and recovery hint. Transport/schema errors are handled by the SDK. Response packets cap serialized evidence at 24 KiB, and SQLite reads have a two-second progress-handler budget. The SDK integration suite exercises negotiation, schema validation, resource discovery and replay over a real subprocess.
 

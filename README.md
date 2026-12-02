@@ -4,6 +4,10 @@ GridCrosswalk is a local project for matching legacy electric utility filing row
 
 **Phase 3 is complete.** On 360 judged family-held-out rows, hybrid Recall@1 was 91.1%, compared with 87.2% for token Jaccard and 86.9% for BM25. The report includes the test exclusions, score ablations, citation audit, and local MCP timings. [Benchmark results](benchmark/RESULTS.md) · [Reproduction commands](benchmark/README.md)
 
+## Recorded review walkthrough
+
+Compare methods on two actual FERC rows and inspect the source citations, score contributions and MCP exchange. [Run the walkthrough](demo/README.md) · [Desktop screenshot](docs/screenshots/review-desktop.png) · [Mobile screenshot](docs/screenshots/review-mobile.png)
+
 ## Run locally
 
 Ingestion and retrieval use the standard library. The optional MCP adapter uses the official Python SDK. The verified environment is CPython 3.14.2 with SQLite 3.50.4 on Apple Silicon macOS. Use a Python build with FTS5 and STRICT table support. The CLI can ingest and search without installing packages.

@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Each unchecked task is planned. The current authorization ends at Phase 3. The four-week research estimate covers a focused MVP; optional extensions and presentation work may take longer. Every phase ends with the review, documentation, verification, commit and push steps in AGENTS.md.
+Each unchecked task is planned. The current authorization ends at Phase 8. The four-week research estimate covers a focused MVP; optional extensions and presentation work may take longer. Every phase ends with the review, documentation, verification, commit and push steps in AGENTS.md.
 
 ## Phase 0 — Repository setup and architecture
 
@@ -62,11 +62,13 @@ Reproduced the held-out quality output byte for byte. Published all baseline and
 
 **Depends on:** Phase 2 query contract and Phase 3 recorded evidence.
 
-- [ ] Build a small static review walkthrough using approved exported packets, candidate evidence, component scores and source links.
-- [ ] Show an abbreviation and an ambiguous or misleading match. Mark fixtures, recorded results and missing evidence explicitly.
-- [ ] Check keyboard navigation, mobile layout and error/empty states. Capture actual screenshots.
+- [x] Build a small static review walkthrough using approved exported packets, candidate evidence, component scores and source links.
+- [x] Show an abbreviation and an ambiguous or misleading match. Mark fixtures, recorded results and missing evidence explicitly.
+- [x] Check keyboard navigation, mobile layout and error/empty states. Capture actual screenshots.
 
 **Deliverables:** static demo and two traceable examples. **Acceptance:** a reader can explain one ranking and one deferral using linked source evidence. The demo labels its snapshot and scope. **Optional:** local live UI sharing the same service if readers need arbitrary input.
+
+Chrome verification covered the two real review cases, all ranking choices, keyboard disclosure controls, citations, the benchmark table, MCP schemas, empty results and a failed asset load. [Local walkthrough and screenshots](demo/README.md)
 
 ## Phase 5 — Deployment and integration
 

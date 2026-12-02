@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Inspect recorded FERC Form 1 concept matches, evidence, and retrieval benchmarks.">
+  <title>GridCrosswalk</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="bar">
+    <div class="bar-inner">
+      <a class="brand" href="./">Grid<span>Crosswalk</span></a>
+      <nav aria-label="Project">
+        <a href="#benchmark">Benchmark</a>
+        <a href="#mcp">MCP</a>
+        <a href="https://github.com/victorhuii/gridcrosswalk">Source</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <h1>FERC Form 1 mapping review</h1>
+    <p class="intro">Match legacy utility filing rows to modern XBRL concepts, then inspect the source evidence before accepting a mapping.</p>
+    <p class="scope"><strong>Recorded demo</strong> <span id="snapshot"></span> · Run arbitrary queries with the <a href="https://github.com/victorhuii/gridcrosswalk#search-the-pinned-snapshot">local CLI or MCP server</a>.</p>
+    <p id="load" role="status">Loading recorded results…</p>
+    <noscript><p>Enable JavaScript to inspect the recorded results.</p></noscript>
+    <section id="review" hidden aria-label="Mapping review">
+      <div class="workspace">
+        <aside class="query" aria-labelledby="query-title">
+          <h2 id="query-title">Legacy filing row</h2>
+          <label for="case">Example</label>
+          <select id="case"></select>
+          <blockquote id="literal"></blockquote>
+          <div id="input-evidence" class="source"></div>
+          <label for="method">Ranking method</label>
+          <select id="method">
+            <option value="hybrid">Hybrid + reranking</option>
+            <option value="bm25">FTS5 BM25</option>
+            <option value="jaccard">Token Jaccard</option>
+            <option value="exact">Exact name</option>
+          </select>
+          <dl id="query-metrics" class="query-metrics"></dl>
+        </aside>
+        <section class="results" aria-labelledby="ranking-title">
+          <div class="results-head"><h2 id="ranking-title">Ranked concepts</h2><p id="decision" role="status"></p></div>
+          <p id="explanation" class="muted"></p>
+          <ol id="candidates" class="candidates"></ol>
+          <p id="empty" hidden>No concepts returned by this method.</p>
+        </section>
+      </div>
+      <section id="benchmark" class="lower" aria-labelledby="benchmark-title">
+        <h2 id="benchmark-title">Held-out benchmark</h2>
+        <p id="benchmark-note" class="muted"></p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Method</th><th scope="col">Recall@1</th><th scope="col">Recall@5</th><th scope="col">Local p95</th></tr></thead>
+            <tbody id="metrics"></tbody>
+          </table>
+        </div>
+        <p id="dataset" class="source"></p>
+        <a href="https://github.com/victorhuii/gridcrosswalk/blob/main/benchmark/RESULTS.md">Benchmark protocol and results</a>
+      </section>
+      <section id="mcp" class="lower" aria-labelledby="mcp-title">
+        <h2 id="mcp-title">Model Context Protocol</h2>
+        <p class="muted">MCP gives a local assistant a structured interface to the ranker. The recorded call below was captured through the official SDK client over stdio.</p>
+        <ol class="flow" aria-label="Retrieval lifecycle">
+          <li>MCP suggest</li><li>Normalize label</li><li id="lookup">SQLite lookup and rerank</li><li>Cited shortlist</li>
+        </ol>
+        <div id="tools"></div>
+        <details><summary>Recorded suggest input and selected output</summary><pre id="request"></pre><pre id="response"></pre></details>
+        <details id="explain-call" hidden><summary>Recorded explain response</summary><pre id="explain-response"></pre></details>
+      </section>
+    </section>
+    <p class="attribution">Source data by Catalyst Cooperative and the <a href="https://github.com/catalyst-cooperative/pudl#licensing">Public Utility Data Liberation project</a>. The demo shows selected excerpts with ranking annotations.</p>
+  </main>
+</body>
+</html>
