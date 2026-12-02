@@ -1,6 +1,6 @@
 # GridCrosswalk architecture
 
-**Phase 2 implementation.** Local ingestion, ranking, replay, evidence resources and stdio MCP are implemented. The evaluation protocol and frontend remain planned. Work is sequenced in [ROADMAP.md](ROADMAP.md).
+**Phase 3 implementation.** Local ingestion, ranking, replay, stdio MCP and offline benchmarks are implemented. Work is sequenced in [ROADMAP.md](ROADMAP.md).
 
 ## Problem and user workflow
 
@@ -87,7 +87,7 @@ One schema row or concept occurrence is the evidence unit. A suggestion carries 
 
 | Interface | Proposed contract |
 | --- | --- |
-| CLI | Commands for fetch, build, inspect, suggest, explain, serve and local record-decision. JSON output. Evaluation is Phase 3. Network access confined to explicit acquisition |
+| CLI | Commands for fetch, build, inspect, suggest, explain, serve and local record-decision. JSON output. Offline evaluation runs through the benchmark module. Network access confined to explicit acquisition |
 | MCP tool suggest | Accept row_text plus optional legacy_schedule, year, row_number, snapshot, native_group, method, review thresholds and k (default 3, integer 1–10). Return a query receipt, ranked candidates, review flag, evidence summaries and component versions |
 | MCP tool explain | Accept query_id, candidate_id and snapshot. Replay the pinned ranking and return candidate-specific feature contributions, native locators and missing evidence. Reject a candidate outside that result |
 | MCP resources | `ferc://snapshot/{id}/manifest` returns public provenance; `ferc://snapshot/{id}/concept/{key}` returns a bounded concept record and source references. The active public manifest is also discoverable at `ferc://active/manifest` |
@@ -107,6 +107,8 @@ The receipt is a bounded base64url encoding of the canonical request, ranker ver
 - **Measure the system.** Record CPU, OS, runtime, snapshot/hash, query workload and sample count. Separate fresh process/open-index latency from warmed repeat queries; disclose OS cache handling. Record p50/p95, build duration, disk usage, peak RSS and errors. Retain failing examples and a simple baseline that wins. Human time saved requires an independent timed comparison.
 
 The offline benchmark reads the evaluator labels and verifies the frozen split, input hashes and raw evidence separately from the serving path. It uses single-reference exact-name judgments and records exclusions, per-family results and paired uncertainty. The development grid chooses a review operating point without altering the ranker's weights or candidate cap. [Benchmark protocol](benchmark/README.md)
+
+The measured quality lift comes primarily from lexical fusion and trigrams on the pinned cohort. The measured four-thread path increased p95 and did not increase throughput. The current single-request path, immutable whole-snapshot rebuild and query-cache policy remain appropriate for the measured local workload. Independently judged no-match coverage and novel taxonomies are open evaluation questions. [Benchmark results](benchmark/RESULTS.md)
 
 ## Security, reliability and deployment
 

@@ -2,7 +2,7 @@
 
 GridCrosswalk is a local project for matching legacy electric utility filing rows to modern FERC Form 1 XBRL concepts.
 
-**Phase 2 is complete.** The local CLI and MCP server rank concepts against two pinned PUDL sources and return compact, replayable evidence. Held-out benchmarking is planned for Phase 3.
+**Phase 3 is complete.** On 360 judged family-held-out rows, hybrid Recall@1 was 91.1%, compared with 87.2% for token Jaccard and 86.9% for BM25. The report includes the test exclusions, score ablations, citation audit, and local MCP timings. [Benchmark results](benchmark/RESULTS.md) · [Reproduction commands](benchmark/README.md)
 
 ## Run locally
 
@@ -66,4 +66,4 @@ python3 -m gridcrosswalk --data-dir /path/to/gridcrosswalk/data serve
 
 The server exposes read-only `suggest` and `explain`. Its active manifest is at `ferc://active/manifest`. To pin evidence, use the result's snapshot and concept resource URI. Tools expose structured JSON and a text representation for clients that consume text blocks.
 
-On the pinned PUDL snapshot, “Depreciation Expense (403)” from the 1994 income statement suggested `depreciation_expense`. The total electric plant in service row ranked `electric_plant_in_service` first and asked for review because the margin was small. An ad hoc “(407) Regulatory debits” query ranked `regulatory_debits` first and asked for review due to an account conflict. The CLI and SDK stdio client agreed on results and citations. These are examples of system behavior. Held-out evaluation is Phase 3.
+On the pinned PUDL snapshot, “Depreciation Expense (403)” from the 1994 income statement suggested `depreciation_expense`. The total electric plant in service row ranked `electric_plant_in_service` first and asked for review because the margin was small. An ad hoc “(407) Regulatory debits” query ranked `regulatory_debits` first and asked for review due to an account conflict. The CLI and SDK stdio client agreed on results and citations. These are examples of system behavior. Held-out metrics and limitations are in the [benchmark report](benchmark/RESULTS.md).

@@ -1,10 +1,17 @@
+import tempfile
 import unittest
+from contextlib import closing
+from pathlib import Path
 from types import SimpleNamespace
 
 from benchmark.dataset import audit_partition, label_status, resolve_pointer
 from benchmark.quality import choose_threshold, rank_of, score_metrics
+from benchmark.systems import summary
+from gridcrosswalk.ranking import hybrid, query_features
+from gridcrosswalk.storage import active_snapshot, open_snapshot
 from gridcrosswalk.partitions import partition
 from gridcrosswalk.retrieval import Query
+from test_retrieval import fixture
 
 
 class BenchmarkTests(unittest.TestCase):
@@ -48,3 +55,24 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "frozen"):
             audit_partition(rows, assignments)
         self.assertEqual(resolve_pointer({"a/b~": ["value"]}, "/a~1b~0/0"), "value")
+
+
+    def test_trigram_ablation_changes_candidate_generation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture(root)
+            _, path = active_snapshot(root)
+            text, account = query_features("Pllant Leese")
+            with closing(open_snapshot(path)) as db:
+                enabled = hybrid(db, text, account, None, None)
+                disabled = hybrid(db, text, account, None, None, use_trigrams=False)
+            self.assertTrue(enabled)
+            self.assertEqual(disabled, [])
+
+    def test_latency_summary_preserves_failures(self):
+        result = summary([(0.001, True), (0.003, True), (0.004, False)], 0.01)
+        self.assertEqual(result["attempted"], 3)
+        self.assertEqual(result["successful"], 2)
+        self.assertEqual(result["p50_ms"], 3)
+        self.assertEqual(result["p95_ms"], 4)
+        self.assertEqual(result["successful_per_second"], 200)

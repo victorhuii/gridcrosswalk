@@ -23,3 +23,20 @@ The evaluator uses a single shared catalog and ranking depth of ten. Exact norma
 The paired family bootstrap resamples scored test families with replacement, weighting each sampled family by its number of eligible rows when computing the aggregate difference in Recall@1. Small numbers of families and family concentration limit the interpretation of the interval. Citation accuracy verifies returned anchors and fields against the raw CSV/JSON using an independent resolver. It measures source fidelity even if the referenced concept is an incorrect mapping. No generated answers are evaluated.
 
 The evaluator writes aggregate results plus an ignored local file with individual failure rows. Credit Catalyst Cooperative and PUDL for source metadata and judgments. See the root README and pinned source lock for terms and acquisition URLs.
+
+## Systems and charts
+
+Activate the MCP environment described in the root README, then run the systems benchmark. The sample and repetitions are pinned in the config. The worker test opens independent read-only connections and measures response equality, elapsed time and batch throughput. The MCP test uses one real local stdio subprocess and verifies each response against the in-process path. The index build and synthetic one-row update use temporary data stores. The source data files and active snapshot stay in the original store.
+
+```shell
+python3 -m benchmark.systems --output artifacts/reproduce/systems.json
+cp artifacts/reproduce/evaluate.json artifacts/reproduce/quality.json
+```
+
+Charts use Matplotlib 3.11.2, which is optional for running either evaluation. Run the chart module with that package available to plot the reproduced JSON.
+
+```shell
+python3 -m benchmark.charts --results artifacts/reproduce
+```
+
+Quality output should reproduce exactly on the pinned snapshot and runtime. Timings and RSS vary. Read the published tables and system conditions before comparing a new timing run. [Results and charts](RESULTS.md) · [Failure analysis](FAILURES.md)

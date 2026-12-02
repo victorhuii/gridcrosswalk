@@ -52,9 +52,11 @@ Verified 19 tests, including CLI and official SDK stdio parity. Three real-data 
 - [x] Tune on development only and freeze the operating point, weights, and candidate caps.
 - [x] Run and reproduce scoring on the locked test families.
 - [x] Compare exact, Jaccard, BM25 and contextual ranking; ablate trigram, account and schedule features. Report Recall@1/3/5, MRR and precision versus suggestion coverage.
-- [ ] Measure warm and cold latency, candidate counts, ingest time, disk and peak RSS. Publish environment, repetitions, denominator definitions and failure cases.
+- [x] Measure warm and cold latency, candidate counts, ingest time, disk and peak RSS. Publish environment, repetitions, denominator definitions and failure cases.
 
 **Deliverables:** offline benchmark entry point, split manifest, per-family report and failure examples. **Acceptance:** another run reproduces quality counts on pinned inputs. Report timing variability separately and retain the best simple baseline even if the proposed model loses. **Optional:** compatible Valentine comparison or a prospective release evaluation.
+
+Reproduced the held-out quality output byte for byte. Published all baseline and ablation results, per-family counts, failure examples, citation checks, local and MCP timings, and the synthetic refresh trial. The report documents the unavailable no-match judgments and the concentration of judged rows. [Results](benchmark/RESULTS.md)
 
 ## Phase 4 — Frontend and visual demonstrations
 
