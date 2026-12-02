@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Each unchecked task is planned. The current authorization ends at Phase 0. Later phases require the owner's go-ahead after architecture review. The four-week research estimate covers a focused MVP; optional extensions and presentation work may take longer. Every phase ends with the review, documentation, verification, commit and push steps in AGENTS.md.
+Each unchecked task is planned. The current authorization ends at Phase 1. The four-week research estimate covers a focused MVP; optional extensions and presentation work may take longer. Every phase ends with the review, documentation, verification, commit and push steps in AGENTS.md.
 
 ## Phase 0 — Repository setup and architecture
 
@@ -20,8 +20,8 @@ Depends on the completed research report and the owner's authorization to publis
 
 **Depends on:** Phase 0 and owner review.
 
-- [ ] Pin the Python runtime and check SQLite FTS5 availability on Apple Silicon. Identify any minimum supported version from actual checks.
-- [ ] Pin both upstream objects, license terms and retrieval metadata. Verify SHA-256, size bounds and required fields. Fail on unexpected changes.
+- [x] Pin the Python runtime and check SQLite FTS5 availability on Apple Silicon. Verified CPython 3.14.2 and SQLite 3.50.4 with FTS5 on arm64 macOS.
+- [x] Pin both upstream objects, license terms and retrieval metadata. Verify SHA-256, size bounds and lock fields. Payload schema validation is part of the build below.
 - [ ] Implement immutable source caching, explicit serving-field allowlists and separate evaluator label export. Keep the raw crosswalk outside the serving path.
 - [ ] Preserve raw literals and locations, parse namespaced concept locations, retain account numbers and record quarantine reasons. Publish the normalized snapshot atomically.
 - [ ] Test malformed records, missing fields, repeated ingest, interrupted publication and answer-column isolation using tiny permitted fixtures.

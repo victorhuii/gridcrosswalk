@@ -1,0 +1,20 @@
+{
+  "mapping": {
+    "provider": "Catalyst Cooperative PUDL",
+    "format": "csv",
+    "revision": "9daa77ac88ebdc63dcf0193b4d75a506172b1a35",
+    "url": "https://raw.githubusercontent.com/catalyst-cooperative/pudl/9daa77ac88ebdc63dcf0193b4d75a506172b1a35/src/pudl/package_data/ferc1/dbf_to_xbrl.csv",
+    "sha256": "6fde4039284a780023e2fe84cb465d919097b5ffbfb6fb9b254481f7a1ca9045",
+    "bytes": 263353,
+    "terms": "https://github.com/catalyst-cooperative/pudl/blob/9daa77ac88ebdc63dcf0193b4d75a506172b1a35/LICENSE.txt"
+  },
+  "taxonomy": {
+    "provider": "Catalyst Cooperative PUDL",
+    "format": "json",
+    "revision": "v2026.11.0",
+    "url": "https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/v2026.11.0/ferc1_xbrl_taxonomy_metadata.json",
+    "sha256": "8c333c98c18cb941dc41592b22aaf8f871bc1054c7ac60b70c04d79e25bb0f32",
+    "bytes": 8548518,
+    "terms": "https://github.com/catalyst-cooperative/pudl#licensing"
+  }
+}
